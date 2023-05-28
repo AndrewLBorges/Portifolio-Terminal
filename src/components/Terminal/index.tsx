@@ -1,18 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Container, Cursor, HistoryLine, Input } from "./styles";
-
-const GrowingInput = () => {
-    const [width, setWidth] = useState(0);
-
-    const changeHandler = (evt: any) => {
-        setWidth(evt.target.value.length);
-    };
-
-    return (
-        <Input style={{ width: width + 'ch' }} autoFocus onChange={changeHandler} />
-    )
-};
-
 
 const Terminal = () => {
     const [command, setCommand] = useState("");
