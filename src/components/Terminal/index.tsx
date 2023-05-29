@@ -2,27 +2,59 @@ import { useEffect, useState } from "react";
 import { Container, Cursor, HistoryLine, Input } from "./styles";
 
 const Terminal = () => {
+    const CLEAR_COMMAND = 'clear';
     const [command, setCommand] = useState("");
     const [promptHistory, setPromptHistory] = useState<string[]>([]);
     const [inputWidth, setInputWidth] = useState(0);
     const [currentDirectory, setCurrentDirectory] = useState("portifolio@andrew:~$");
+    const [output, setOutput] = useState("");
 
     const inputChangeHandler = (event: any) => {
         setInputWidth(event.target.value.length);
         setCommand(event.target.value);
-    }
+    };
+
+    
+    const clearInput = () => {
+        setCommand("");
+        setInputWidth(0);
+    };
+
+    const clearPromptHistory = () => {
+        setPromptHistory([]);
+        clearInput();
+    };
 
     const addToPromptHistory = (newPrompt: string) => {
         setPromptHistory([...promptHistory, newPrompt]);
-    }
+    };
+
+    const executeCommand = (fullCommand: string) => {
+        const args = fullCommand.trim().split(' ');
+
+        const command = args[0];
+        const arg1 = args[1];
+
+        switch (command) {
+            case 'clear':
+                clearPromptHistory();
+                break;
+            default:
+                setOutput(`${command}: command not found`);
+                break;
+        }
+    };
 
     useEffect(() => {
         const keyDownHandler = (event: KeyboardEvent) => {
             if (event.key === 'Enter') {
                 event.preventDefault();
                 addToPromptHistory(command);
-                setCommand("");
-                setInputWidth(0);
+                executeCommand(command);
+                clearInput();
+            } else if (event.ctrlKey && event.code === 'KeyL') {
+                event.preventDefault();
+                executeCommand(CLEAR_COMMAND);
             }
         };
         document.addEventListener('keydown', keyDownHandler);
@@ -31,12 +63,14 @@ const Terminal = () => {
         };
     }, [command]);
 
+
     return (
         <>
             <Container>
                 <div>
                     {
-                        promptHistory.map((prompLine, index) => <HistoryLine key={`promptLine_${index}`}>{currentDirectory}{prompLine}</HistoryLine>)
+                        
+                        promptHistory.map((promptLine, index) =><HistoryLine key={`promptLine_${index}`}>{currentDirectory}{promptLine}</HistoryLine>)
                     }
                 </div>
                 <Cursor>
