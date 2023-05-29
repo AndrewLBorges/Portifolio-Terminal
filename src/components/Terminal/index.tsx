@@ -6,8 +6,9 @@ const Terminal = () => {
     const [command, setCommand] = useState("");
     const [promptHistory, setPromptHistory] = useState<string[]>([]);
     const [inputWidth, setInputWidth] = useState(0);
-    const [currentDirectory, setCurrentDirectory] = useState("portifolio@andrew:~$");
+    const [currentDirectory, setCurrentDirectory] = useState("");
     const [output, setOutput] = useState("");
+    const [outputHistory, setOutputHistory] = useState<string[]>([]);
 
     const inputChangeHandler = (event: any) => {
         setInputWidth(event.target.value.length);
@@ -25,11 +26,17 @@ const Terminal = () => {
         clearInput();
     };
 
+    const clearOutputHistory = () => {
+        setOutputHistory([]);
+        setOutput("");
+    }
+
     const addToPromptHistory = (newPrompt: string) => {
         setPromptHistory([...promptHistory, newPrompt]);
     };
 
     const executeCommand = (fullCommand: string) => {
+
         const args = fullCommand.trim().split(' ');
 
         const command = args[0];
@@ -38,6 +45,7 @@ const Terminal = () => {
         switch (command) {
             case 'clear':
                 clearPromptHistory();
+                clearOutputHistory();
                 break;
             default:
                 setOutput(`${command}: command not found`);
@@ -63,6 +71,10 @@ const Terminal = () => {
         };
     }, [command]);
 
+    useEffect(() => {
+        if(output.trim() != "")
+            setOutputHistory([...outputHistory, output]);
+    }, [output]);
 
     return (
         <>
@@ -70,11 +82,15 @@ const Terminal = () => {
                 <div>
                     {
                         
-                        promptHistory.map((promptLine, index) =><HistoryLine key={`promptLine_${index}`}>{currentDirectory}{promptLine}</HistoryLine>)
+                        promptHistory.map((promptLine, index) =>
+                        <>
+                            <HistoryLine key={`promptLine_${index}`}>{`portifolio@andrew:~${currentDirectory}$ ${promptLine}`}</HistoryLine>
+                            <HistoryLine key={`outputText_${index}`}>{outputHistory[index]}</HistoryLine>
+                        </>)
                     }
                 </div>
                 <Cursor>
-                    {currentDirectory}
+                    {`portifolio@andrew:~${currentDirectory}$`}
                     <Input style={{ width: (inputWidth) + 'ch' }} value={command} onChange={inputChangeHandler} autoFocus>
                     </Input>
                 </Cursor>

@@ -20,6 +20,7 @@ export const Input = styled.input`
     display: inline-block;
     font-family: 'Inconsolata', monospace;
     font-size: 2rem;
+    margin-left: 1rem;
 
     &:focus {
         border: 0;
