@@ -15,7 +15,7 @@ const Terminal = () => {
         setCommand(event.target.value);
     };
 
-    
+
     const clearInput = () => {
         setCommand("");
         setInputWidth(0);
@@ -42,13 +42,21 @@ const Terminal = () => {
         const command = args[0];
         const arg1 = args[1];
 
+        let currentOutput
         switch (command) {
             case 'clear':
                 clearPromptHistory();
                 clearOutputHistory();
                 break;
+            case 'ls':
+                currentOutput = 'ti amu, zi';
+                setOutput(currentOutput);
+                setOutputHistory([...outputHistory, currentOutput])
+                break;
             default:
-                setOutput(`${command}: command not found`);
+                currentOutput = `${command}: command not found`;
+                setOutput(currentOutput);
+                setOutputHistory([...outputHistory, currentOutput])
                 break;
         }
     };
@@ -71,22 +79,17 @@ const Terminal = () => {
         };
     }, [command]);
 
-    useEffect(() => {
-        if(output.trim() != "")
-            setOutputHistory([...outputHistory, output]);
-    }, [output]);
-
     return (
         <>
             <Container>
                 <div>
                     {
-                        
+
                         promptHistory.map((promptLine, index) =>
-                        <>
-                            <HistoryLine key={`promptLine_${index}`}>{`portifolio@andrew:~${currentDirectory}$ ${promptLine}`}</HistoryLine>
-                            <HistoryLine key={`outputText_${index}`}>{outputHistory[index]}</HistoryLine>
-                        </>)
+                            <>
+                                <HistoryLine key={`promptLine_${index}`}>{`portifolio@andrew:~${currentDirectory}$ ${promptLine}`}</HistoryLine>
+                                <HistoryLine key={`outputText_${index}`}>{outputHistory[index]}</HistoryLine>
+                            </>)
                     }
                 </div>
                 <Cursor>
