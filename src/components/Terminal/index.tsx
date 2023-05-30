@@ -1,5 +1,10 @@
 import { useEffect, useState } from "react";
-import { Container, Cursor, HistoryLine, Input } from "./styles";
+import { Container, Cursor, HistoryLine, Input, OutputWrapper } from "./styles";
+
+type output = {
+    prompt: string;
+    outputList: string[];
+};
 
 const Terminal = () => {
     const CLEAR_COMMAND = 'clear';
@@ -7,8 +12,10 @@ const Terminal = () => {
     const [promptHistory, setPromptHistory] = useState<string[]>([]);
     const [inputWidth, setInputWidth] = useState(0);
     const [currentDirectory, setCurrentDirectory] = useState("");
-    const [output, setOutput] = useState("");
-    const [outputHistory, setOutputHistory] = useState<string[]>([]);
+    const [outputHistory, setOutputHistory] = useState<output[]>([]);
+
+    // Teste
+    const directories = ['Projeto 1', 'Projeto 2', 'Projeto 3'];
 
     const inputChangeHandler = (event: any) => {
         setInputWidth(event.target.value.length);
@@ -28,12 +35,15 @@ const Terminal = () => {
 
     const clearOutputHistory = () => {
         setOutputHistory([]);
-        setOutput("");
     }
 
     const addToPromptHistory = (newPrompt: string) => {
         setPromptHistory([...promptHistory, newPrompt]);
     };
+
+    const updateOutput = (command: string, newOutput: string[]) => {
+        setOutputHistory([...outputHistory, {prompt : command, outputList: newOutput}]);
+    }
 
     const executeCommand = (fullCommand: string) => {
 
@@ -49,14 +59,11 @@ const Terminal = () => {
                 clearOutputHistory();
                 break;
             case 'ls':
-                currentOutput = 'ti amu, zi';
-                setOutput(currentOutput);
-                setOutputHistory([...outputHistory, currentOutput])
+                updateOutput(command, directories);
                 break;
             default:
-                currentOutput = `${command}: command not found`;
-                setOutput(currentOutput);
-                setOutputHistory([...outputHistory, currentOutput])
+                currentOutput = [`${command}: command not found`];
+                updateOutput(command, currentOutput);
                 break;
         }
     };
@@ -84,12 +91,17 @@ const Terminal = () => {
             <Container>
                 <div>
                     {
+                        outputHistory.map((outputObject, index) => 
+                        <>
+                            <HistoryLine key={`promptLine_${index}`}>{`portifolio@andrew:~${currentDirectory}$ ${outputObject.prompt}`}</HistoryLine>
 
-                        promptHistory.map((promptLine, index) =>
-                            <>
-                                <HistoryLine key={`promptLine_${index}`}>{`portifolio@andrew:~${currentDirectory}$ ${promptLine}`}</HistoryLine>
-                                <HistoryLine key={`outputText_${index}`}>{outputHistory[index]}</HistoryLine>
-                            </>)
+                            <OutputWrapper>
+                                {
+                                    outputObject.outputList.map((output, innerIndex) => <HistoryLine key={`output_${index + innerIndex}`}>{output}</HistoryLine>)
+                                }
+                            </OutputWrapper>
+                        </>
+                        )
                     }
                 </div>
                 <Cursor>
