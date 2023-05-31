@@ -1,27 +1,24 @@
 import { useEffect, useState } from "react";
-import { Container, Cursor, HistoryLine, Input, OutputWrapper } from "./styles";
-
-type output = {
-    prompt: string;
-    outputList: string[];
-};
+import { Container } from "./styles";
+import { output } from "../../types/output";
+import HistoryLog from "../HistoryLog";
+import CommandLine from "../CommandLine";
 
 const Terminal = () => {
     const CLEAR_COMMAND = 'clear';
+    const [inputWidth, setInputWidth] = useState(0);
     const [command, setCommand] = useState("");
     const [promptHistory, setPromptHistory] = useState<string[]>([]);
-    const [inputWidth, setInputWidth] = useState(0);
     const [currentDirectory, setCurrentDirectory] = useState("");
     const [outputHistory, setOutputHistory] = useState<output[]>([]);
 
     // Teste
     const directories = ['Projeto 1', 'Projeto 2', 'Projeto 3'];
 
-    const inputChangeHandler = (event: any) => {
+    const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         setInputWidth(event.target.value.length);
         setCommand(event.target.value);
     };
-
 
     const clearInput = () => {
         setCommand("");
@@ -42,7 +39,7 @@ const Terminal = () => {
     };
 
     const updateOutput = (command: string, newOutput: string[]) => {
-        setOutputHistory([...outputHistory, {prompt : command, outputList: newOutput}]);
+        setOutputHistory([...outputHistory, { prompt: command, outputList: newOutput }]);
     }
 
     const executeCommand = (fullCommand: string) => {
@@ -59,11 +56,11 @@ const Terminal = () => {
                 clearOutputHistory();
                 break;
             case 'ls':
-                updateOutput(command, directories);
+                updateOutput(fullCommand, directories);
                 break;
             default:
                 currentOutput = [`${command}: command not found`];
-                updateOutput(command, currentOutput);
+                updateOutput(fullCommand, currentOutput);
                 break;
         }
     };
@@ -87,31 +84,11 @@ const Terminal = () => {
     }, [command]);
 
     return (
-        <>
-            <Container>
-                <div>
-                    {
-                        outputHistory.map((outputObject, index) => 
-                        <>
-                            <HistoryLine key={`promptLine_${index}`}>{`portifolio@andrew:~${currentDirectory}$ ${outputObject.prompt}`}</HistoryLine>
-
-                            <OutputWrapper>
-                                {
-                                    outputObject.outputList.map((output, innerIndex) => <HistoryLine key={`output_${index + innerIndex}`}>{output}</HistoryLine>)
-                                }
-                            </OutputWrapper>
-                        </>
-                        )
-                    }
-                </div>
-                <Cursor>
-                    {`portifolio@andrew:~${currentDirectory}$`}
-                    <Input style={{ width: (inputWidth) + 'ch' }} value={command} onChange={inputChangeHandler} autoFocus>
-                    </Input>
-                </Cursor>
-            </Container >
-        </>
-    )
+        <Container>
+            <HistoryLog outputHistory={outputHistory} currentDirectory={currentDirectory} />
+            <CommandLine currentDirectory={currentDirectory} command={command} inputWidth={inputWidth} handleInputChange={handleInputChange} />
+        </Container >
+    );
 }
 
 export default Terminal;
