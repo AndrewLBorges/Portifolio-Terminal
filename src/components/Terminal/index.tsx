@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { Container } from "./styles";
-import { Directory, output } from "../../types/output";
+import { output } from "../../types/output";
 import HistoryLog from "../HistoryLog";
 import CommandLine from "../CommandLine";
+import { Directory } from "../../types/directory";
+import { directoryTree } from "../../types/dirTree";
 
 const Terminal = () => {
     const CLEAR_COMMAND = 'clear';
@@ -11,10 +13,6 @@ const Terminal = () => {
     const [promptHistory, setPromptHistory] = useState<string[]>([]);
     const [currentDirectory, setCurrentDirectory] = useState("");
     const [outputHistory, setOutputHistory] = useState<output[]>([]);
-
-    // Teste
-    // const directories : Directory = {name : "root", isFile : false, children : []};
-    const directories : string[] = ["Projeto 1", "Projeto 2"]
 
     const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         setInputWidth(event.target.value.length);
@@ -43,12 +41,30 @@ const Terminal = () => {
         setOutputHistory([...outputHistory, { prompt: command, outputList: newOutput, currentDirectory: currentDirectory }]);
     }
 
+    const searchSubDirectories = (currentDirectory: string, currentLeaf: Directory) => {
+        if(currentLeaf.name === currentDirectory && !currentLeaf.isFile)
+            return directoryTree.children;
+
+        if(!currentLeaf.children)
+            return [];
+        
+        let searchResult: Directory[] = [];
+
+        currentLeaf.children.forEach((child) => {
+            searchResult = [...searchResult, ...searchSubDirectories(currentDirectory, child) ?? []];
+        });
+
+        return searchResult;
+    }
+
     const executeCommand = (fullCommand: string) => {
 
         const [command, ...args] = fullCommand.trim().split(' ');
         const fullArg = args.join(' ')
 
         let currentOutput: string[] = [];
+        let subDirectories : Directory[] | undefined = searchSubDirectories(currentDirectory, directoryTree);
+        let subDirectoryList = subDirectories?.map((subDirectory) => subDirectory.name);
 
         switch (command) {
             case 'clear':
@@ -56,12 +72,12 @@ const Terminal = () => {
                 clearOutputHistory();
                 break;
             case 'ls':
-                updateOutput(fullCommand, directories);
+                updateOutput(fullCommand, subDirectoryList ?? []);
                 break;
             case 'cd':
                 if(fullArg === '..') {
                     setCurrentDirectory('');
-                } else if (!directories.includes(fullArg)) {
+                } else if (!subDirectoryList?.includes(fullArg)) {
                     currentOutput = [`${command}: ${fullArg}: No such file or directory`];
                 } else
                     setCurrentDirectory(`/${fullArg}`);
