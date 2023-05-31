@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Container } from "./styles";
-import { output } from "../../types/output";
+import { Directory, output } from "../../types/output";
 import HistoryLog from "../HistoryLog";
 import CommandLine from "../CommandLine";
 
@@ -13,7 +13,8 @@ const Terminal = () => {
     const [outputHistory, setOutputHistory] = useState<output[]>([]);
 
     // Teste
-    const directories = ['Projeto 1', 'Projeto 2', 'Projeto 3'];
+    // const directories : Directory = {name : "root", isFile : false, children : []};
+    const directories : string[] = ["Projeto 1", "Projeto 2"]
 
     const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         setInputWidth(event.target.value.length);
@@ -39,17 +40,16 @@ const Terminal = () => {
     };
 
     const updateOutput = (command: string, newOutput: string[]) => {
-        setOutputHistory([...outputHistory, { prompt: command, outputList: newOutput }]);
+        setOutputHistory([...outputHistory, { prompt: command, outputList: newOutput, currentDirectory: currentDirectory }]);
     }
 
     const executeCommand = (fullCommand: string) => {
 
-        const args = fullCommand.trim().split(' ');
+        const [command, ...args] = fullCommand.trim().split(' ');
+        const fullArg = args.join(' ')
 
-        const command = args[0];
-        const arg1 = args[1];
+        let currentOutput: string[] = [];
 
-        let currentOutput
         switch (command) {
             case 'clear':
                 clearPromptHistory();
@@ -57,6 +57,16 @@ const Terminal = () => {
                 break;
             case 'ls':
                 updateOutput(fullCommand, directories);
+                break;
+            case 'cd':
+                if(fullArg === '..') {
+                    setCurrentDirectory('');
+                } else if (!directories.includes(fullArg)) {
+                    currentOutput = [`${command}: ${fullArg}: No such file or directory`];
+                } else
+                    setCurrentDirectory(`/${fullArg}`);
+
+                updateOutput(fullCommand, currentOutput?.length > 0 ? currentOutput : []);
                 break;
             default:
                 currentOutput = [`${command}: command not found`];
@@ -85,7 +95,7 @@ const Terminal = () => {
 
     return (
         <Container>
-            <HistoryLog outputHistory={outputHistory} currentDirectory={currentDirectory} />
+            <HistoryLog outputHistory={outputHistory} />
             <CommandLine currentDirectory={currentDirectory} command={command} inputWidth={inputWidth} handleInputChange={handleInputChange} />
         </Container >
     );
