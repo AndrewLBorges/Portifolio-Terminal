@@ -1,38 +1,38 @@
 import { DirectoryType } from "../types/directory";
 
 export const directoryTree: DirectoryType = {
-    name: 'root',
+    name: '',
     isFile: false,
-    children: [
+    subDir: [
         {
             name: 'subgrupo1',
             isFile: false,
-            children: [
+            subDir: [
                 {
                     name: 'projeto1',
                     isFile: true,
-                    children: null
+                    subDir: []
                 },
                 {
                     name: 'projeto2',
                     isFile: true,
-                    children: null
+                    subDir: []
                 }
             ]
         },
         {
             name: 'subgroup2',
             isFile: false,
-            children: [
+            subDir: [
                 {
                     name: 'projeto1',
                     isFile: true,
-                    children: null
+                    subDir: []
                 },
                 {
                     name: 'projeto2',
                     isFile: true,
-                    children: null
+                    subDir: []
                 }
             ]
         }

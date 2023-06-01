@@ -2,6 +2,9 @@ import { ICommandLine } from "./types";
 import { Cursor, Input } from "./styles";
 
 const CommandLine = ({ currentDirectory, command, inputWidth, handleInputChange }: ICommandLine) => {
+
+    if (currentDirectory.trim().length > 0)
+        currentDirectory = `/${currentDirectory}`;
     return (
         <Cursor>
             {`portifolio@andrew:~${currentDirectory}$`}
