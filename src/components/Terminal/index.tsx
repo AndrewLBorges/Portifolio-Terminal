@@ -3,8 +3,8 @@ import { Container } from "./styles";
 import { output } from "../../types/output";
 import HistoryLog from "../HistoryLog";
 import CommandLine from "../CommandLine";
-import { Directory } from "../../types/directory";
-import { directoryTree } from "../../types/dirTree";
+import { DirectoryType } from "../../types/directory";
+import { directoryTree } from "../../data/dirTree";
 
 const Terminal = () => {
     const CLEAR_COMMAND = 'clear';
@@ -41,14 +41,14 @@ const Terminal = () => {
         setOutputHistory([...outputHistory, { prompt: command, outputList: newOutput, currentDirectory: currentDirectory }]);
     }
 
-    const searchSubDirectories = (currentDirectory: string, currentLeaf: Directory) => {
-        if(currentLeaf.name === currentDirectory && !currentLeaf.isFile)
+    const searchSubDirectories = (currentDirectory: string, currentLeaf: DirectoryType) => {
+        if (currentLeaf.name === currentDirectory && !currentLeaf.isFile)
             return directoryTree.children;
 
-        if(!currentLeaf.children)
+        if (!currentLeaf.children)
             return [];
-        
-        let searchResult: Directory[] = [];
+
+        let searchResult: DirectoryType[] = [];
 
         currentLeaf.children.forEach((child) => {
             searchResult = [...searchResult, ...searchSubDirectories(currentDirectory, child) ?? []];
@@ -63,7 +63,7 @@ const Terminal = () => {
         const fullArg = args.join(' ')
 
         let currentOutput: string[] = [];
-        let subDirectories : Directory[] | undefined = searchSubDirectories(currentDirectory, directoryTree);
+        let subDirectories: DirectoryType[] | undefined = searchSubDirectories(currentDirectory, directoryTree);
         let subDirectoryList = subDirectories?.map((subDirectory) => subDirectory.name);
 
         switch (command) {
@@ -75,7 +75,7 @@ const Terminal = () => {
                 updateOutput(fullCommand, subDirectoryList ?? []);
                 break;
             case 'cd':
-                if(fullArg === '..') {
+                if (fullArg === '..') {
                     setCurrentDirectory('');
                 } else if (!subDirectoryList?.includes(fullArg)) {
                     currentOutput = [`${command}: ${fullArg}: No such file or directory`];

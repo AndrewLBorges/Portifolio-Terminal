@@ -1,18 +1,20 @@
-export const directoryTree: Directory = {
+import { DirectoryType } from "../types/directory";
+
+export const directoryTree: DirectoryType = {
     name: 'root',
-    isFile : false,
-    children = [
+    isFile: false,
+    children: [
         {
             name: 'subgrupo1',
             isFile: false,
-            children = [
+            children: [
                 {
-                    name = 'projeto1',
+                    name: 'projeto1',
                     isFile: true,
                     children: null
                 },
                 {
-                    name = 'projeto2',
+                    name: 'projeto2',
                     isFile: true,
                     children: null
                 }
@@ -21,7 +23,7 @@ export const directoryTree: Directory = {
         {
             name: 'subgroup2',
             isFile: false,
-            children = [
+            children: [
                 {
                     name: 'projeto1',
                     isFile: true,
@@ -35,4 +37,4 @@ export const directoryTree: Directory = {
             ]
         }
     ]
-  };
+};
