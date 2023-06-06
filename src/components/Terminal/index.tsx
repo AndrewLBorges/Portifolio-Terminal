@@ -5,9 +5,10 @@ import HistoryLog from "../HistoryLog";
 import CommandLine from "../CommandLine";
 import { DirectoryType } from "../../types/directory";
 import { directoryTree } from "../../data/dirTree";
+import  * as Constants  from "../../constants/commands";
+import { commandList } from "../../data/commandList";
 
 const Terminal = () => {
-    const CLEAR_COMMAND = 'clear';
     const [inputWidth, setInputWidth] = useState(0);
     const [command, setCommand] = useState("");
     const [promptHistory, setPromptHistory] = useState<string[]>([]);
@@ -86,15 +87,15 @@ const Terminal = () => {
         let directory: DirectoryType | null = getCurrentDirectoryType(currentDirectory, directoryTree);
         let subDirectoryList = directory?.subDir?.map((subDirectory) => subDirectory.name);
 
-        switch (command) {
-            case 'clear':
+        switch (command.toLocaleLowerCase()) {
+            case Constants.CLEAR_COMMAND:
                 clearPromptHistory();
                 clearOutputHistory();
                 break;
-            case 'ls':
+            case Constants.LIST_COMMAND:
                 updateOutput(fullCommand, subDirectoryList ?? []);
                 break;
-            case 'cd':
+            case Constants.DIRECTORY_CHANGE_COMMAND:
                 if (fullArg === '..') {
                     if(directory) {
                         const parentDirectory = findParentDirectory(directoryTree, directory);
@@ -117,6 +118,12 @@ const Terminal = () => {
         }
     };
 
+    const autoComplete = () => {
+        const fullCommand = commandList.find((com) => com.startsWith(command?.toLocaleLowerCase()));
+        if(fullCommand)
+            setCommand(fullCommand);
+    }
+
     useEffect(() => {
         const keyDownHandler = (event: KeyboardEvent) => {
             if (event.key === 'Enter') {
@@ -126,7 +133,10 @@ const Terminal = () => {
                 clearInput();
             } else if (event.ctrlKey && event.code === 'KeyL') {
                 event.preventDefault();
-                executeCommand(CLEAR_COMMAND);
+                executeCommand(Constants.CLEAR_COMMAND);
+            } else if (event.key === 'Tab') {
+                event.preventDefault();
+                autoComplete();
             }
         };
         document.addEventListener('keydown', keyDownHandler);
@@ -134,6 +144,7 @@ const Terminal = () => {
             document.removeEventListener('keydown', keyDownHandler);
         };
     }, [command]);
+
 
     return (
         <Container>
