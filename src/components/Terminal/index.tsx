@@ -41,13 +41,13 @@ const Terminal = () => {
         setOutputHistory([...outputHistory, { prompt: command, outputList: newOutput, currentDirectory: currentDirectory.trim().length > 0 ? `/${currentDirectory}` : currentDirectory }]);
     }
 
-    const getCurrentDirectory = (currentDirectory: string, currentLeaf: DirectoryType): DirectoryType | null => {
+    const getCurrentDirectoryType = (currentDirectory: string, currentLeaf: DirectoryType): DirectoryType | null => {
         if (currentLeaf.name === currentDirectory)
             return currentLeaf;
 
         if (currentLeaf.subDir) {
             for (const leaf of currentLeaf.subDir) {
-                const result: DirectoryType | null = getCurrentDirectory(currentDirectory, leaf)
+                const result: DirectoryType | null = getCurrentDirectoryType(currentDirectory, leaf)
                 if (result)
                     return result;
             }
@@ -55,6 +55,23 @@ const Terminal = () => {
 
         return null;
     }
+
+    function findParentDirectory(directoryTree: DirectoryType, targetDirectory: DirectoryType): DirectoryType | null {
+        if (directoryTree.subDir && directoryTree.subDir.includes(targetDirectory)) {
+          return directoryTree;
+        }
+      
+        if (directoryTree.subDir) {
+          for (const subDirectory of directoryTree.subDir) {
+            const parentDirectory = findParentDirectory(subDirectory, targetDirectory);
+            if (parentDirectory) {
+              return parentDirectory;
+            }
+          }
+        }
+      
+        return null;
+      }
 
     const subDirIsFile = (subDirList: DirectoryType[] | undefined, argument: string) => {
         return subDirList?.filter((subDir) => subDir.name === argument)[0].isFile;
@@ -66,7 +83,7 @@ const Terminal = () => {
         const fullArg = args.join(' ')
 
         let currentOutput: string[] = [];
-        let directory: DirectoryType | null = getCurrentDirectory(currentDirectory, directoryTree);
+        let directory: DirectoryType | null = getCurrentDirectoryType(currentDirectory, directoryTree);
         let subDirectoryList = directory?.subDir?.map((subDirectory) => subDirectory.name);
 
         switch (command) {
@@ -79,8 +96,10 @@ const Terminal = () => {
                 break;
             case 'cd':
                 if (fullArg === '..') {
-                    // TODO: voltar ao diretorio anterior e talvez implementar ../ pra ir de uma mais interna pra outra diretamente
-                    setCurrentDirectory('');
+                    if(directory) {
+                        const parentDirectory = findParentDirectory(directoryTree, directory);
+                        setCurrentDirectory(parentDirectory?.name ?? '');
+                    }
                 } else if (!subDirectoryList?.includes(fullArg)) {
                     currentOutput = [`${command}: ${fullArg}: No such file or directory`];
                 } else if (subDirIsFile(directory?.subDir, fullArg)) {

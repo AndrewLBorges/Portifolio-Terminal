@@ -10,8 +10,14 @@ export const directoryTree: DirectoryType = {
             subDir: [
                 {
                     name: 'projeto1',
-                    isFile: true,
-                    subDir: []
+                    isFile: false,
+                    subDir: [
+                        {
+                            name: 'teste',
+                            isFile: true,
+                            subDir: []
+                        }
+                    ]
                 },
                 {
                     name: 'projeto2',
