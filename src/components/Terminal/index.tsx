@@ -78,10 +78,28 @@ const Terminal = () => {
         return subDirList?.filter((subDir) => subDir.name === argument)[0].isFile;
     }
 
+    const autoComplete = () => {
+        const [mainCommand, ...args] = command.trim().split(' ');
+        const fullArgs = args.join(' ');
+
+        const fullCommand = commandList.find((com) => com.startsWith(mainCommand?.toLocaleLowerCase()));
+        if(fullCommand && !fullArgs) {
+            setCommand(fullCommand);
+            return;
+        }
+
+        let directory: DirectoryType | null = getCurrentDirectoryType(currentDirectory, directoryTree);
+        let subDirectoryList = directory?.subDir?.map((subDirectory) => subDirectory.name);
+
+        const fullArgument = subDirectoryList?.find((subDir) => subDir.startsWith(fullArgs));
+        if(fullArgument)
+            setCommand(mainCommand + ' ' + fullArgument);
+    }
+
     const executeCommand = (fullCommand: string) => {
 
         const [command, ...args] = fullCommand.trim().split(' ');
-        const fullArg = args.join(' ')
+        const fullArg = args.join(' ');
 
         let currentOutput: string[] = [];
         let directory: DirectoryType | null = getCurrentDirectoryType(currentDirectory, directoryTree);
@@ -117,12 +135,6 @@ const Terminal = () => {
                 break;
         }
     };
-
-    const autoComplete = () => {
-        const fullCommand = commandList.find((com) => com.startsWith(command?.toLocaleLowerCase()));
-        if(fullCommand)
-            setCommand(fullCommand);
-    }
 
     useEffect(() => {
         const keyDownHandler = (event: KeyboardEvent) => {
