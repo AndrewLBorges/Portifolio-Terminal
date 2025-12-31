@@ -13,6 +13,14 @@ export function terminalReducer(
   action: TerminalAction
 ): TerminalState {
   switch (action.type) {
+    case 'CLEAR_TERMINAL':
+      return {
+        ...state,
+        command: '',
+        inputWidth: 0,
+        promptHistory: [],
+        outputHistory: [],
+      };
     case 'SET_COMMAND':
       return {
         ...state,

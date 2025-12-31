@@ -16,4 +16,5 @@ export type TerminalAction =
   | { type: 'ADD_OUTPUT'; payload: output }
   | { type: 'CLEAR_OUTPUT_HISTORY' }
   | { type: 'SET_CURRENT_DIRECTORY'; payload: string }
-  | { type: 'CLEAR_INPUT' };
+  | { type: 'CLEAR_INPUT' }
+  | { type: 'CLEAR_TERMINAL' };

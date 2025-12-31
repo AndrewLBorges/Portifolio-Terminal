@@ -33,13 +33,8 @@ const Terminal = () => {
     dispatch({ type: 'CLEAR_INPUT' });
   };
 
-  const clearPromptHistory = () => {
-    dispatch({ type: 'CLEAR_PROMPT_HISTORY' });
-    dispatch({ type: 'CLEAR_INPUT' });
-  };
-
-  const clearOutputHistory = () => {
-    dispatch({ type: 'CLEAR_OUTPUT_HISTORY' });
+  const clearTerminal = () => {
+    dispatch({ type: 'CLEAR_TERMINAL' });
   };
 
   const addToPromptHistory = (prompt: string) => {
@@ -107,10 +102,7 @@ const Terminal = () => {
       directoryTree,
       setCurrentDirectory: (dir: string) =>
         dispatch({ type: 'SET_CURRENT_DIRECTORY', payload: dir }),
-      clearTerminal: () => {
-        clearPromptHistory();
-        clearOutputHistory();
-      },
+      clearTerminal,
     };
 
     const result = handler(args.join(' '), ctx);
