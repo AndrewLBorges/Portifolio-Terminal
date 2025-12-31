@@ -110,27 +110,6 @@ const Terminal = () => {
     if (result?.error) updateOutput(input, result.error);
   };
 
-  useEffect(() => {
-    const keyDownHandler = (event: KeyboardEvent) => {
-      if (event.key === 'Enter') {
-        event.preventDefault();
-        addToPromptHistory(command);
-        executeCommand(command);
-        clearInput();
-      } else if (event.ctrlKey && event.code === 'KeyL') {
-        event.preventDefault();
-        executeCommand(Constants.CLEAR_COMMAND);
-      } else if (event.key === 'Tab') {
-        event.preventDefault();
-        autoComplete();
-      }
-    };
-    document.addEventListener('keydown', keyDownHandler);
-    return () => {
-      document.removeEventListener('keydown', keyDownHandler);
-    };
-  }, [command]);
-
   return (
     <Container>
       <HistoryLog outputHistory={outputHistory} />
@@ -139,6 +118,13 @@ const Terminal = () => {
         command={command}
         inputWidth={inputWidth}
         handleInputChange={handleInputChange}
+        onEnter={() => {
+          addToPromptHistory(command);
+          executeCommand(command);
+          clearInput();
+        }}
+        onClear={() => executeCommand(Constants.CLEAR_COMMAND)}
+        onAutocomplete={autoComplete}
       />
     </Container>
   );
