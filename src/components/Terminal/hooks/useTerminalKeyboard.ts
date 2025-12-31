@@ -3,13 +3,15 @@ import { useEffect } from 'react';
 type KeyboardHandlers = {
   onEnter: () => void;
   onClear: () => void;
-  onAutocomplete: () => void;
+  onAutocomplete: (currentValue: string) => void;
+  getCurrentValue: () => string;
 };
 
 export function useTerminalKeyboard({
   onEnter,
   onClear,
   onAutocomplete,
+  getCurrentValue,
 }: KeyboardHandlers) {
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
@@ -25,11 +27,11 @@ export function useTerminalKeyboard({
 
       if (event.key === 'Tab') {
         event.preventDefault();
-        onAutocomplete();
+        onAutocomplete(getCurrentValue());
       }
     };
 
     document.addEventListener('keydown', handler);
     return () => document.removeEventListener('keydown', handler);
-  }, [onEnter, onClear, onAutocomplete]);
+  }, [onEnter, onClear, onAutocomplete, getCurrentValue]);
 }

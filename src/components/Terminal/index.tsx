@@ -54,37 +54,38 @@ const Terminal = () => {
     });
   };
 
-  const autoComplete = () => {
-    const [mainCommand, ...args] = state.command.trim().split(' ');
+  const autoComplete = (currentValue: string) => {
+    const [mainCommand, ...args] = currentValue.trim().split(' ');
     const fullArgs = args.join(' ');
 
     const fullCommand = commandList.find((com) =>
-      com.startsWith(mainCommand?.toLocaleLowerCase())
+      com.startsWith(mainCommand.toLowerCase())
     );
+
     if (fullCommand && !fullArgs) {
-      dispatch({
-        type: 'SET_COMMAND',
-        payload: fullCommand,
-      });
+      dispatch({ type: 'SET_COMMAND', payload: fullCommand });
+      dispatch({ type: 'SET_INPUT_WIDTH', payload: fullCommand.length });
       return;
     }
 
-    let directory: DirectoryType | null = getCurrentDirectory(
+    const directory = getCurrentDirectory(
       state.currentDirectory,
       directoryTree
     );
-    let subDirectoryList = directory?.subDir?.map(
+
+    const subDirectoryList = directory?.subDir?.map(
       (subDirectory) => subDirectory.name
     );
 
     const fullArgument = subDirectoryList?.find((subDir) =>
       subDir.startsWith(fullArgs)
     );
-    if (fullArgument)
-      dispatch({
-        type: 'SET_COMMAND',
-        payload: mainCommand + ' ' + fullArgument,
-      });
+
+    if (fullArgument) {
+      const newValue = `${mainCommand} ${fullArgument}`;
+      dispatch({ type: 'SET_COMMAND', payload: newValue });
+      dispatch({ type: 'SET_INPUT_WIDTH', payload: newValue.length });
+    }
   };
 
   const executeCommand = (input: string) => {
@@ -118,6 +119,7 @@ const Terminal = () => {
     },
     onClear: () => executeCommand(Constants.CLEAR_COMMAND),
     onAutocomplete: autoComplete,
+    getCurrentValue: () => state.command,
   });
 
   return (
