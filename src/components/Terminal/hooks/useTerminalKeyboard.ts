@@ -1,0 +1,35 @@
+import { useEffect } from 'react';
+
+type KeyboardHandlers = {
+  onEnter: () => void;
+  onClear: () => void;
+  onAutocomplete: () => void;
+};
+
+export function useTerminalKeyboard({
+  onEnter,
+  onClear,
+  onAutocomplete,
+}: KeyboardHandlers) {
+  useEffect(() => {
+    const handler = (event: KeyboardEvent) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        onEnter();
+      }
+
+      if (event.ctrlKey && event.key.toLowerCase() === 'l') {
+        event.preventDefault();
+        onClear();
+      }
+
+      if (event.key === 'Tab') {
+        event.preventDefault();
+        onAutocomplete();
+      }
+    };
+
+    document.addEventListener('keydown', handler);
+    return () => document.removeEventListener('keydown', handler);
+  }, [onEnter, onClear, onAutocomplete]);
+}

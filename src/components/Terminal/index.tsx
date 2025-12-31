@@ -11,8 +11,7 @@ import { getCurrentDirectory } from '../../core/filesystem';
 import { commandRegistry } from '../../core/commands';
 import { CommandContext } from '../../core/commandEngine';
 import { terminalReducer, initialTerminalState } from './reducer';
-
-import { TerminalState } from './types';
+import { useTerminalKeyboard } from './hooks/useTerminalKeyboard';
 
 const Terminal = () => {
   const [state, dispatch] = useReducer(terminalReducer, initialTerminalState);
@@ -111,6 +110,16 @@ const Terminal = () => {
     if (result?.error) updateOutput(input, result.error);
   };
 
+  useTerminalKeyboard({
+    onEnter: () => {
+      addToPromptHistory(state.command);
+      executeCommand(state.command);
+      clearInput();
+    },
+    onClear: () => executeCommand(Constants.CLEAR_COMMAND),
+    onAutocomplete: autoComplete,
+  });
+
   return (
     <Container>
       <HistoryLog outputHistory={state.outputHistory} />
@@ -119,13 +128,6 @@ const Terminal = () => {
         command={state.command}
         inputWidth={state.inputWidth}
         handleInputChange={handleInputChange}
-        onEnter={() => {
-          addToPromptHistory(state.command);
-          executeCommand(state.command);
-          clearInput();
-        }}
-        onClear={() => executeCommand(Constants.CLEAR_COMMAND)}
-        onAutocomplete={autoComplete}
       />
     </Container>
   );
