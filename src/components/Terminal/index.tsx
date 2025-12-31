@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useReducer, useState } from 'react';
 import { Container } from './styles';
 import { output } from '../../types/output';
 import HistoryLog from '../HistoryLog';
@@ -7,72 +7,76 @@ import { DirectoryType } from '../../types/directory';
 import { directoryTree } from '../../data/dirTree';
 import * as Constants from '../../constants/commands';
 import { commandList } from '../../data/commandList';
-import {
-  findParentDirectory,
-  getCurrentDirectory,
-  subDirIsFile,
-} from '../../core/filesystem';
+import { getCurrentDirectory } from '../../core/filesystem';
 import { commandRegistry } from '../../core/commands';
 import { CommandContext } from '../../core/commandEngine';
+import { terminalReducer, initialTerminalState } from './reducer';
+
+import { TerminalState } from './types';
 
 const Terminal = () => {
-  const [inputWidth, setInputWidth] = useState(0);
-  const [command, setCommand] = useState('');
-  const [promptHistory, setPromptHistory] = useState<string[]>([]);
-  const [currentDirectory, setCurrentDirectory] = useState('');
-  const [outputHistory, setOutputHistory] = useState<output[]>([]);
+  const [state, dispatch] = useReducer(terminalReducer, initialTerminalState);
 
   const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setInputWidth(event.target.value.length);
-    setCommand(event.target.value);
+    dispatch({
+      type: 'SET_INPUT_WIDTH',
+      payload: event.target.value.length,
+    });
+
+    dispatch({
+      type: 'SET_COMMAND',
+      payload: event.target.value,
+    });
   };
 
   const clearInput = () => {
-    setCommand('');
-    setInputWidth(0);
+    dispatch({ type: 'CLEAR_INPUT' });
   };
 
   const clearPromptHistory = () => {
-    setPromptHistory([]);
-    clearInput();
+    dispatch({ type: 'CLEAR_PROMPT_HISTORY' });
+    dispatch({ type: 'CLEAR_INPUT' });
   };
 
   const clearOutputHistory = () => {
-    setOutputHistory([]);
+    dispatch({ type: 'CLEAR_OUTPUT_HISTORY' });
   };
 
-  const addToPromptHistory = (newPrompt: string) => {
-    setPromptHistory([...promptHistory, newPrompt]);
+  const addToPromptHistory = (prompt: string) => {
+    dispatch({ type: 'ADD_PROMPT_HISTORY', payload: prompt });
   };
 
   const updateOutput = (command: string, newOutput: string[]) => {
-    setOutputHistory([
-      ...outputHistory,
-      {
+    dispatch({
+      type: 'ADD_OUTPUT',
+      payload: {
         prompt: command,
         outputList: newOutput,
         currentDirectory:
-          currentDirectory.trim().length > 0
-            ? `/${currentDirectory}`
-            : currentDirectory,
+          state.currentDirectory.trim().length > 0
+            ? `/${state.currentDirectory}`
+            : state.currentDirectory,
       },
-    ]);
+    });
   };
 
   const autoComplete = () => {
-    const [mainCommand, ...args] = command.trim().split(' ');
+    const [mainCommand, ...args] = state.command.trim().split(' ');
     const fullArgs = args.join(' ');
 
     const fullCommand = commandList.find((com) =>
       com.startsWith(mainCommand?.toLocaleLowerCase())
     );
     if (fullCommand && !fullArgs) {
-      setCommand(fullCommand);
+      dispatch({
+        type: 'SET_COMMAND',
+        payload: fullCommand,
+      });
       return;
     }
 
     let directory: DirectoryType | null = getCurrentDirectory(
-      currentDirectory,
+      state.currentDirectory,
       directoryTree
     );
     let subDirectoryList = directory?.subDir?.map(
@@ -82,7 +86,11 @@ const Terminal = () => {
     const fullArgument = subDirectoryList?.find((subDir) =>
       subDir.startsWith(fullArgs)
     );
-    if (fullArgument) setCommand(mainCommand + ' ' + fullArgument);
+    if (fullArgument)
+      dispatch({
+        type: 'SET_COMMAND',
+        payload: mainCommand + ' ' + fullArgument,
+      });
   };
 
   const executeCommand = (input: string) => {
@@ -95,9 +103,10 @@ const Terminal = () => {
     }
 
     const ctx: CommandContext = {
-      currentDirectory,
+      currentDirectory: state.currentDirectory,
       directoryTree,
-      setCurrentDirectory,
+      setCurrentDirectory: (dir: string) =>
+        dispatch({ type: 'SET_CURRENT_DIRECTORY', payload: dir }),
       clearTerminal: () => {
         clearPromptHistory();
         clearOutputHistory();
@@ -112,15 +121,15 @@ const Terminal = () => {
 
   return (
     <Container>
-      <HistoryLog outputHistory={outputHistory} />
+      <HistoryLog outputHistory={state.outputHistory} />
       <CommandLine
-        currentDirectory={currentDirectory}
-        command={command}
-        inputWidth={inputWidth}
+        currentDirectory={state.currentDirectory}
+        command={state.command}
+        inputWidth={state.inputWidth}
         handleInputChange={handleInputChange}
         onEnter={() => {
-          addToPromptHistory(command);
-          executeCommand(command);
+          addToPromptHistory(state.command);
+          executeCommand(state.command);
           clearInput();
         }}
         onClear={() => executeCommand(Constants.CLEAR_COMMAND)}
