@@ -5,7 +5,7 @@ import CommandLine from '../CommandLine';
 import { directoryTree } from '../../data/dirTree';
 import * as Constants from '../../constants/commands';
 import { commandList } from '../../data/commandList';
-import { getCurrentDirectory } from '../../core/filesystem';
+import { getCurrentDirectory, getPathCompletions } from '../../core/filesystem';
 import { terminalReducer, initialTerminalState } from './reducer';
 import { useTerminalKeyboard } from './hooks/useTerminalKeyboard';
 import { useCommandEngine } from '../../core/commandEngine/useCommandEngine';
@@ -55,37 +55,50 @@ const Terminal = () => {
   };
 
   const autoComplete = (currentValue: string) => {
-    const [mainCommand, ...args] = currentValue.trim().split(' ');
-    const fullArgs = args.join(' ');
+    const trimmed = currentValue.trimEnd();
 
-    const fullCommand = commandList.find((com) =>
-      com.startsWith(mainCommand.toLowerCase())
-    );
+    if (!trimmed) return;
 
-    if (fullCommand && !fullArgs) {
-      dispatch({ type: 'SET_COMMAND', payload: fullCommand });
-      dispatch({ type: 'SET_INPUT_WIDTH', payload: fullCommand.length });
+    const spaceIndex = trimmed.indexOf(' ');
+
+    if (spaceIndex === -1) {
+      const match = commandList.find((cmd) =>
+        cmd.startsWith(trimmed.toLowerCase())
+      );
+
+      if (match) {
+        dispatch({ type: 'SET_COMMAND', payload: match });
+        dispatch({
+          type: 'SET_INPUT_WIDTH',
+          payload: match.length,
+        });
+      }
       return;
     }
 
-    const directory = getCurrentDirectory(
+    const commandPart = trimmed.slice(0, spaceIndex);
+    const pathPart = trimmed.slice(spaceIndex + 1);
+
+    const matches = getPathCompletions(
       state.currentDirectory,
+      pathPart,
       directoryTree
     );
 
-    const subDirectoryList = directory?.subDir?.map(
-      (subDirectory) => subDirectory.name
-    );
+    if (matches.length !== 1) return;
 
-    const fullArgument = subDirectoryList?.find((subDir) =>
-      subDir.startsWith(fullArgs)
-    );
+    const lastSlashIndex = pathPart.lastIndexOf('/');
+    const basePath =
+      lastSlashIndex !== -1 ? pathPart.slice(0, lastSlashIndex + 1) : '';
 
-    if (fullArgument) {
-      const newValue = `${mainCommand} ${fullArgument}`;
-      dispatch({ type: 'SET_COMMAND', payload: newValue });
-      dispatch({ type: 'SET_INPUT_WIDTH', payload: newValue.length });
-    }
+    const completedPath = basePath + matches[0];
+    const newCommand = `${commandPart} ${completedPath}`;
+
+    dispatch({ type: 'SET_COMMAND', payload: newCommand });
+    dispatch({
+      type: 'SET_INPUT_WIDTH',
+      payload: newCommand.length,
+    });
   };
 
   const handleFileAction = (action: FileAction) => {

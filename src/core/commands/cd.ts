@@ -1,32 +1,43 @@
+import { normalizePath } from '../../utils/filesystem/normalizePath';
 import { CommandHandler } from '../commandEngine';
-import {
-  getCurrentDirectory,
-  findParentDirectory,
-  subDirIsFile,
-} from '../filesystem';
+import { resolvePath } from '../filesystem';
 
 export const cdCommand: CommandHandler = (args, ctx) => {
-  const directory = getCurrentDirectory(
-    ctx.currentDirectory,
-    ctx.directoryTree
-  );
+  if (!args) return;
 
-  if (!directory) return;
+  const normalizedArgs = normalizePath(args);
 
-  if (args === '..') {
-    const parent = findParentDirectory(ctx.directoryTree, directory);
-    ctx.setCurrentDirectory(parent?.name ?? '');
+  // cd ..
+  if (normalizedArgs === '..') {
+    const parts = ctx.currentDirectory.split('/').filter(Boolean);
+    parts.pop();
+    ctx.setCurrentDirectory(parts.join('/'));
     return;
   }
 
-  const exists = directory.subDir?.some((d) => d.name === args);
-  if (!exists) {
-    return { error: [`cd: ${args}: No such file or directory`] };
+  const target = resolvePath(
+    ctx.currentDirectory,
+    normalizedArgs,
+    ctx.directoryTree
+  );
+
+  if (!target) {
+    return {
+      error: [`cd: ${args}: No such file or directory`],
+    };
   }
 
-  if (subDirIsFile(directory.subDir, args)) {
-    return { error: [`cd: ${args}: Not a directory`] };
+  if (target.isFile) {
+    return {
+      error: [`cd: ${args}: Not a directory`],
+    };
   }
 
-  ctx.setCurrentDirectory(args);
+  const newPath = normalizedArgs.startsWith('/')
+    ? normalizedArgs.replace(/^\/+/, '')
+    : [...ctx.currentDirectory.split('/'), ...normalizedArgs.split('/')]
+        .filter(Boolean)
+        .join('/');
+
+  ctx.setCurrentDirectory(newPath);
 };

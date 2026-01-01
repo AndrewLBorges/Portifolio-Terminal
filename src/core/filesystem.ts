@@ -66,3 +66,40 @@ export const resolvePath = (
 
   return currentDir;
 };
+
+export const getPathCompletions = (
+  currentPath: string,
+  inputPath: string,
+  tree: DirectoryType
+): string[] => {
+  const parts = inputPath.split('/');
+  const partial = parts.pop() ?? '';
+
+  let baseDir = tree;
+
+  // Resolve current directory first
+  if (currentPath) {
+    const currentParts = currentPath.split('/').filter(Boolean);
+
+    for (const part of currentParts) {
+      const next = baseDir.subDir?.find((d) => d.name === part && !d.isFile);
+      if (!next) return [];
+      baseDir = next;
+    }
+  }
+
+  // Resolve path before the partial
+  for (const part of parts) {
+    if (!part) continue;
+
+    const next = baseDir.subDir?.find((d) => d.name === part && !d.isFile);
+    if (!next) return [];
+    baseDir = next;
+  }
+
+  return (
+    baseDir.subDir
+      ?.filter((entry) => entry.name.startsWith(partial))
+      .map((entry) => (entry.isFile ? entry.name : `${entry.name}/`)) ?? []
+  );
+};
