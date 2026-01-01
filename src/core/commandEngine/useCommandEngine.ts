@@ -19,6 +19,20 @@ export function useCommandEngine() {
     const trimmed = input.trim();
     if (!trimmed) return {};
 
+    const ctx: CommandContext = {
+      currentDirectory,
+      directoryTree,
+      setCurrentDirectory,
+      clearTerminal,
+    };
+
+    if (trimmed.startsWith('./')) {
+      const fileName = trimmed.slice(2);
+
+      const openCommndHandler = commandRegistry['open'];
+      return openCommndHandler(fileName, ctx) ?? {};
+    }
+
     const [cmd, ...args] = trimmed.split(' ');
     const handler = commandRegistry[cmd.toLowerCase()];
 
@@ -27,13 +41,6 @@ export function useCommandEngine() {
         error: [`${cmd}: command not found`],
       };
     }
-
-    const ctx: CommandContext = {
-      currentDirectory,
-      directoryTree,
-      setCurrentDirectory,
-      clearTerminal,
-    };
 
     return handler(args.join(' '), ctx) ?? {};
   };
