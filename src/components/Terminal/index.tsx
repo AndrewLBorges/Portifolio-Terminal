@@ -1,9 +1,7 @@
-import { useEffect, useReducer, useState } from 'react';
+import { useReducer } from 'react';
 import { Container } from './styles';
-import { output } from '../../types/output';
 import HistoryLog from '../HistoryLog';
 import CommandLine from '../CommandLine';
-import { DirectoryType } from '../../types/directory';
 import { directoryTree } from '../../data/dirTree';
 import * as Constants from '../../constants/commands';
 import { commandList } from '../../data/commandList';
@@ -119,6 +117,8 @@ const Terminal = () => {
     },
     onClear: () => executeCommand(Constants.CLEAR_COMMAND),
     onAutocomplete: autoComplete,
+    onHistoryDown: () => dispatch({ type: 'HISTORY_DOWN' }),
+    onHistoryUp: () => dispatch({ type: 'HISTORY_UP' }),
     getCurrentValue: () => state.command,
   });
 
