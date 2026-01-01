@@ -6,13 +6,14 @@ import { directoryTree } from '../../data/dirTree';
 import * as Constants from '../../constants/commands';
 import { commandList } from '../../data/commandList';
 import { getCurrentDirectory } from '../../core/filesystem';
-import { commandRegistry } from '../../core/commands';
-import { CommandContext } from '../../core/commandEngine';
 import { terminalReducer, initialTerminalState } from './reducer';
 import { useTerminalKeyboard } from './hooks/useTerminalKeyboard';
+import { useCommandEngine } from '../../core/commandEngine/useCommandEngine';
 
 const Terminal = () => {
   const [state, dispatch] = useReducer(terminalReducer, initialTerminalState);
+
+  const { executeCommand } = useCommandEngine();
 
   const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     dispatch({
@@ -86,36 +87,31 @@ const Terminal = () => {
     }
   };
 
-  const executeCommand = (input: string) => {
-    const [cmd, ...args] = input.trim().split(' ');
-    const handler = commandRegistry[cmd.toLowerCase()];
-
-    if (!handler) {
-      updateOutput(input, [`${cmd}: command not found`]);
-      return;
-    }
-
-    const ctx: CommandContext = {
+  const runCommand = (input: string) => {
+    const result = executeCommand({
+      input,
       currentDirectory: state.currentDirectory,
-      directoryTree,
       setCurrentDirectory: (dir: string) =>
         dispatch({ type: 'SET_CURRENT_DIRECTORY', payload: dir }),
       clearTerminal,
-    };
+    });
 
-    const result = handler(args.join(' '), ctx);
+    if (result?.output) {
+      updateOutput(input, result.output);
+    }
 
-    if (result?.output) updateOutput(input, result.output);
-    if (result?.error) updateOutput(input, result.error);
+    if (result?.error) {
+      updateOutput(input, result.error);
+    }
   };
 
   useTerminalKeyboard({
     onEnter: () => {
       addToPromptHistory(state.command);
-      executeCommand(state.command);
+      runCommand(state.command);
       clearInput();
     },
-    onClear: () => executeCommand(Constants.CLEAR_COMMAND),
+    onClear: () => runCommand(Constants.CLEAR_COMMAND),
     onAutocomplete: autoComplete,
     onHistoryDown: () => dispatch({ type: 'HISTORY_DOWN' }),
     onHistoryUp: () => dispatch({ type: 'HISTORY_UP' }),
