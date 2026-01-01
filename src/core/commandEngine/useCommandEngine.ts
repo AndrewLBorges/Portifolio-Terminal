@@ -1,6 +1,6 @@
 import { directoryTree } from '../../data/dirTree';
 import { commandRegistry } from '../commands';
-import { CommandContext } from '../commandEngine';
+import { CommandContext, CommandResult } from '../types';
 
 type ExecuteParams = {
   input: string;
@@ -9,18 +9,13 @@ type ExecuteParams = {
   clearTerminal: () => void;
 };
 
-type ExecuteResult = {
-  output?: string[];
-  error?: string[];
-};
-
 export function useCommandEngine() {
   const executeCommand = ({
     input,
     currentDirectory,
     setCurrentDirectory,
     clearTerminal,
-  }: ExecuteParams): ExecuteResult => {
+  }: ExecuteParams): CommandResult => {
     const trimmed = input.trim();
     if (!trimmed) return {};
 

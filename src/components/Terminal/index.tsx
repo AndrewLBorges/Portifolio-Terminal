@@ -9,6 +9,7 @@ import { getCurrentDirectory } from '../../core/filesystem';
 import { terminalReducer, initialTerminalState } from './reducer';
 import { useTerminalKeyboard } from './hooks/useTerminalKeyboard';
 import { useCommandEngine } from '../../core/commandEngine/useCommandEngine';
+import { FileAction } from '../../types/directory';
 
 const Terminal = () => {
   const [state, dispatch] = useReducer(terminalReducer, initialTerminalState);
@@ -87,6 +88,14 @@ const Terminal = () => {
     }
   };
 
+  const handleFileAction = (action: FileAction) => {
+    switch (action.type) {
+      case 'external-link':
+        window.open(action.url, '_blank', 'noopener,noreferrer');
+        break;
+    }
+  };
+
   const runCommand = (input: string) => {
     const result = executeCommand({
       input,
@@ -102,6 +111,10 @@ const Terminal = () => {
 
     if (result?.error) {
       updateOutput(input, result.error);
+    }
+
+    if (result?.action) {
+      handleFileAction(result.action);
     }
   };
 

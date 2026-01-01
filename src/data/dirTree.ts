@@ -1,46 +1,44 @@
-import { DirectoryType } from "../types/directory";
+import { DirectoryType } from '../types/directory';
 
 export const directoryTree: DirectoryType = {
-    name: '',
-    isFile: false,
-    subDir: [
+  name: '',
+  subDir: [
+    {
+      name: 'socials',
+      subDir: [
         {
-            name: 'subgrupo1',
-            isFile: false,
-            subDir: [
-                {
-                    name: 'projeto1',
-                    isFile: false,
-                    subDir: [
-                        {
-                            name: 'teste',
-                            isFile: true,
-                            subDir: []
-                        }
-                    ]
-                },
-                {
-                    name: 'projeto2',
-                    isFile: true,
-                    subDir: []
-                }
-            ]
+          name: 'github',
+          isFile: true,
+          action: {
+            type: 'external-link',
+            url: 'https://github.com/AndrewLBorges',
+          },
         },
         {
-            name: 'subgroup2',
-            isFile: false,
-            subDir: [
-                {
-                    name: 'projeto1',
-                    isFile: true,
-                    subDir: []
-                },
-                {
-                    name: 'projeto2',
-                    isFile: true,
-                    subDir: []
-                }
-            ]
-        }
-    ]
+          name: 'linkedin',
+          isFile: true,
+          action: {
+            type: 'external-link',
+            url: 'https://www.linkedin.com/in/andrew-borges/',
+          },
+        },
+      ],
+      isFile: false,
+    },
+    {
+      name: 'projects',
+      subDir: [
+        {
+          name: 'terminal-portfolio',
+          isFile: true,
+          action: {
+            type: 'external-link',
+            url: 'https://github.com/AndrewLBorges/Portifolio-Terminal',
+          },
+        },
+      ],
+      isFile: false,
+    },
+  ],
+  isFile: false,
 };
