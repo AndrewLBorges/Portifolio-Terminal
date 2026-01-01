@@ -1,5 +1,5 @@
 import { CommandHandler } from '../commandEngine';
-import { getCurrentDirectory } from '../filesystem';
+import { getCurrentDirectory, resolvePath } from '../filesystem';
 
 export const openCommand: CommandHandler = (arg, ctx) => {
   if (!arg) {
@@ -11,7 +11,7 @@ export const openCommand: CommandHandler = (arg, ctx) => {
     ctx.directoryTree
   );
 
-  const target = directory?.subDir?.find((d) => d.name === arg);
+  const target = resolvePath(ctx.currentDirectory, arg, ctx.directoryTree);
 
   if (!target) {
     return { error: [`open: ${arg}: No such file`] };

@@ -36,3 +36,33 @@ export const subDirIsFile = (
 ): boolean => {
   return !!subDirs?.find((d) => d.name === name)?.isFile;
 };
+
+export const resolvePath = (
+  currentPath: string,
+  inputPath: string,
+  tree: DirectoryType
+): DirectoryType | null => {
+  const parts = inputPath.split('/').filter(Boolean);
+
+  let currentDir = tree;
+
+  // Navigate to current directory first
+  if (currentPath) {
+    const currentParts = currentPath.split('/').filter(Boolean);
+
+    for (const part of currentParts) {
+      const next = currentDir.subDir?.find((d) => d.name === part && !d.isFile);
+      if (!next) return null;
+      currentDir = next;
+    }
+  }
+
+  // Resolve input path
+  for (const part of parts) {
+    const next = currentDir.subDir?.find((d) => d.name === part);
+    if (!next) return null;
+    currentDir = next;
+  }
+
+  return currentDir;
+};
