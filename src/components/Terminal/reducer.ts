@@ -4,6 +4,7 @@ export const initialTerminalState: TerminalState = {
   inputWidth: 0,
   command: '',
   promptHistory: [],
+  historyIndex: null,
   currentDirectory: '',
   outputHistory: [],
 };
@@ -18,13 +19,13 @@ export function terminalReducer(
         ...state,
         command: '',
         inputWidth: 0,
-        promptHistory: [],
         outputHistory: [],
       };
     case 'SET_COMMAND':
       return {
         ...state,
         command: action.payload,
+        historyIndex: null,
       };
 
     case 'SET_INPUT_WIDTH':
@@ -37,7 +38,46 @@ export function terminalReducer(
       return {
         ...state,
         promptHistory: [...state.promptHistory, action.payload],
+        historyIndex: null,
       };
+
+    case 'HISTORY_UP': {
+      if (state.promptHistory.length === 0) return state;
+
+      const newIndex =
+        state.historyIndex === null
+          ? state.promptHistory.length - 1
+          : Math.max(0, state.historyIndex - 1);
+
+      return {
+        ...state,
+        command: state.promptHistory[newIndex],
+        inputWidth: state.promptHistory[newIndex].length,
+        historyIndex: newIndex,
+      };
+    }
+
+    case 'HISTORY_DOWN': {
+      if (state.historyIndex === null) return state;
+
+      const newIndex = state.historyIndex + 1;
+
+      if (newIndex >= state.promptHistory.length) {
+        return {
+          ...state,
+          command: '',
+          inputWidth: 0,
+          historyIndex: null,
+        };
+      }
+
+      return {
+        ...state,
+        command: state.promptHistory[newIndex],
+        inputWidth: state.promptHistory[newIndex].length,
+        historyIndex: newIndex,
+      };
+    }
 
     case 'CLEAR_PROMPT_HISTORY':
       return {
