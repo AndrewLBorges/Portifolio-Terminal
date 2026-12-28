@@ -7,11 +7,13 @@ import { helpCommand } from './help';
 import { langCommand } from './lang';
 import { lsCommand } from './ls';
 import { openCommand } from './open';
+import { projectsCommand } from './projects';
 import { showFile } from './show';
 
 export const commandRegistry: Record<CommandName, CommandHandler> = {
   help: helpCommand,
   about: showFile('~/about.md'),
+  projects: projectsCommand,
   skills: showFile('~/skills.md'),
   experience: showFile('~/experience.md'),
   contact: showFile('~/contact.md'),

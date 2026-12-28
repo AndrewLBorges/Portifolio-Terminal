@@ -14,10 +14,18 @@ export type Segment = {
   insert?: boolean;
 };
 
+export type ProjectCard = {
+  name: string;
+  description: string;
+  tech: string[];
+  links: { label: string; url: string }[];
+};
+
 export type Output =
   | { type: 'heading'; text: string }
   | { type: 'text'; segments: Segment[] }
   | { type: 'list'; items: Segment[] }
+  | { type: 'projects'; projects: ProjectCard[] }
   | { type: 'table'; rows: { label: Segment; description: string }[] };
 
 export type OutputEntry = {

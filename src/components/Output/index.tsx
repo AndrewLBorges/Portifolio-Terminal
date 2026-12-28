@@ -1,4 +1,5 @@
 import { Output as OutputType, Segment } from '../../types/output';
+import ProjectCards from '../ProjectCards';
 import { CommandButton, Heading, List, Table, Text, Toned } from './styles';
 
 export type SelectCommand = (command: string, insert?: boolean) => void;
@@ -51,6 +52,9 @@ const Output = ({ output, onSelect }: OutputProps) => {
           ))}
         </List>
       );
+
+    case 'projects':
+      return <ProjectCards projects={output.projects} />;
 
     case 'table':
       return (

@@ -2,6 +2,7 @@
 export const commandNames = [
   'help',
   'about',
+  'projects',
   'skills',
   'experience',
   'contact',

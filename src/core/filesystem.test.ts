@@ -3,6 +3,7 @@ import { DirectoryType } from '../types/directory';
 import { complete } from './autocomplete';
 import { executeCommand } from './commandEngine';
 import { resolvePath } from './filesystem';
+import { projectsOutput } from './projects';
 
 const file = (name: string): DirectoryType => ({
   name,
@@ -112,6 +113,34 @@ describe('commands', () => {
     const result = run('cat socials/github');
     expect(result.action).toBeUndefined();
     expect(JSON.stringify(result.output)).toContain('open ~/socials/github');
+  });
+
+  it('project cards link to the demo before the code', () => {
+    const card = projectsOutput(
+      [
+        {
+          slug: 'x',
+          name: { en: 'X', pt: 'X' },
+          description: { en: 'Hi', pt: 'Oi' },
+          tech: [],
+          code: 'https://example.com/code',
+          demo: 'https://example.com/demo',
+        },
+      ],
+      'pt',
+      messages.pt
+    );
+    expect(card).toMatchObject({
+      projects: [
+        {
+          description: 'Oi',
+          links: [
+            { label: 'Ver no ar', url: 'https://example.com/demo' },
+            { label: 'Ver código', url: 'https://example.com/code' },
+          ],
+        },
+      ],
+    });
   });
 
   it('lang switches language and rejects unknown ones', () => {

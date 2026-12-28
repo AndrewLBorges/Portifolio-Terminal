@@ -63,16 +63,3 @@ export const contact: Content = {
     - [PLACEHOLDER] E-mail
   `,
 };
-
-export const terminalPortfolio: Content = {
-  en: `
-    # Terminal portfolio
-    This site: a portfolio you explore like a terminal, in English and Portuguese.
-    Built with React, TypeScript and Vite.
-  `,
-  pt: `
-    # Portfólio em terminal
-    Este site: um portfólio que você explora como um terminal, em português e inglês.
-    Feito com React, TypeScript e Vite.
-  `,
-};

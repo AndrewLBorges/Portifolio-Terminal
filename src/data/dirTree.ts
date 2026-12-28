@@ -1,11 +1,6 @@
 import { DirectoryType } from '../types/directory';
-import {
-  about,
-  contact,
-  experience,
-  skills,
-  terminalPortfolio,
-} from './content';
+import { about, contact, experience, skills } from './content';
+import { projects } from './projects';
 
 export const directoryTree: DirectoryType = {
   name: '',
@@ -38,17 +33,15 @@ export const directoryTree: DirectoryType = {
     },
     {
       name: 'projects',
-      subDir: [
-        {
-          name: 'terminal-portfolio',
+      subDir: projects.map((project) => {
+        const url = project.demo ?? project.code;
+        return {
+          name: project.slug,
           isFile: true,
-          content: terminalPortfolio,
-          action: {
-            type: 'external-link',
-            url: 'https://github.com/AndrewLBorges/Portifolio-Terminal',
-          },
-        },
-      ],
+          project,
+          action: url ? { type: 'external-link', url } : undefined,
+        };
+      }),
       isFile: false,
     },
   ],

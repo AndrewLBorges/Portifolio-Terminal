@@ -1,6 +1,7 @@
 import { Output } from '../../types/output';
 import { parseContent } from '../output';
 import { resolvePath } from '../filesystem';
+import { projectsOutput } from '../projects';
 import { CommandHandler } from '../types';
 
 export const catCommand: CommandHandler = (arg, ctx) => {
@@ -12,9 +13,14 @@ export const catCommand: CommandHandler = (arg, ctx) => {
 
   if (!target) return { error: `cat: ${arg}: ${messages.notFound}` };
 
-  const { isFile, content, action } = target.node;
+  const { isFile, content, project, action } = target.node;
 
   if (!isFile) return { error: `cat: ${arg}: ${messages.isADirectory}` };
+
+  // The card has the links
+  if (project) {
+    return { output: [projectsOutput([project], ctx.language, messages)] };
+  }
 
   const output: Output[] = content ? parseContent(content[ctx.language]) : [];
 

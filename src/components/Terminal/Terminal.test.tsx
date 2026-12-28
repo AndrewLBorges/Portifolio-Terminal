@@ -152,4 +152,22 @@ describe('Terminal', () => {
     render(<Terminal />);
     expect(screen.getByRole('log')).toHaveTextContent('Last login: ');
   });
+
+  it.each(['projects', 'cat projects/terminal-portfolio'])(
+    '%s shows the project card in the current language',
+    async (command) => {
+      const { user, input } = setup();
+      await user.type(input, `${command}{Enter}`);
+      expect(
+        screen.getByRole('link', { name: 'View code: Terminal portfolio' })
+      ).toHaveAttribute(
+        'href',
+        'https://github.com/AndrewLBorges/Portifolio-Terminal'
+      );
+      await user.type(input, `lang pt{Enter}${command}{Enter}`);
+      expect(
+        screen.getByRole('link', { name: 'Ver código: Portfólio em terminal' })
+      ).toBeInTheDocument();
+    }
+  );
 });

@@ -106,6 +106,7 @@ const Name = styled.span`
 
 const commands = [
   'about',
+  'projects',
   'skills',
   'experience',
   'contact',

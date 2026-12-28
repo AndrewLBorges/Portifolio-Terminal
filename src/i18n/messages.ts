@@ -10,8 +10,10 @@ export type Messages = {
   firstVisit: string;
   lastVisit: (date: string) => string;
   noteTitle: string;
+  projectDemo: string;
+  projectCode: string;
   note: Record<
-    'about' | 'skills' | 'experience' | 'contact' | 'ls' | 'clear' | 'help',
+    'about' | 'projects' | 'skills' | 'experience' | 'contact' | 'ls' | 'clear' | 'help',
     string
   >;
   inputLabel: string;
@@ -36,15 +38,18 @@ export const messages: Record<Language, Messages> = {
   en: {
     welcome: [
       "Hi, I'm Andrew. You just logged in to my portfolio.",
-      'Type a command, or pick anything underlined.',
-      'New here? Run `about`, then see what `ls` turns up.',
+      'Type a command, like `ls`, or pick anything underlined.',
+      'New here? Start with `about`, then see my `projects`.',
       'Prefere português? `lang pt`',
     ],
     firstVisit: 'First login from this browser',
     lastVisit: (date) => `Last login: ${date}`,
     noteTitle: 'Cheat sheet',
+    projectDemo: 'See it live',
+    projectCode: 'View code',
     note: {
       about: 'who I am',
+      projects: 'my stuff',
       skills: 'what I use',
       experience: 'past work',
       contact: 'say hi',
@@ -58,6 +63,7 @@ export const messages: Record<Language, Messages> = {
     commands: {
       help: { usage: 'help', description: 'Show this list' },
       about: { usage: 'about', description: 'Who I am' },
+      projects: { usage: 'projects', description: 'What I have built' },
       skills: { usage: 'skills', description: 'What I work with' },
       experience: { usage: 'experience', description: 'Where I have worked' },
       contact: { usage: 'contact', description: 'How to reach me' },
@@ -84,15 +90,18 @@ export const messages: Record<Language, Messages> = {
   pt: {
     welcome: [
       'Oi, sou Andrew. Você acabou de entrar no meu portfólio.',
-      'Digite um comando ou escolha qualquer item sublinhado.',
-      'Primeira vez aqui? Rode `about` e depois veja o que aparece com `ls`.',
+      'Digite um comando, como `ls`, ou escolha qualquer item sublinhado.',
+      'Primeira vez aqui? Comece por `about` e depois veja `projects`.',
       'Prefer English? `lang en`',
     ],
     firstVisit: 'Primeiro acesso neste navegador',
     lastVisit: (date) => `Último acesso: ${date}`,
     noteTitle: 'Colinha',
+    projectDemo: 'Ver no ar',
+    projectCode: 'Ver código',
     note: {
       about: 'quem eu sou',
+      projects: 'o que eu fiz',
       skills: 'o que eu uso',
       experience: 'carreira',
       contact: 'dê um oi',
@@ -106,6 +115,7 @@ export const messages: Record<Language, Messages> = {
     commands: {
       help: { usage: 'help', description: 'Mostra esta lista' },
       about: { usage: 'about', description: 'Quem eu sou' },
+      projects: { usage: 'projects', description: 'O que eu já construí' },
       skills: { usage: 'skills', description: 'Com o que eu trabalho' },
       experience: { usage: 'experience', description: 'Onde já trabalhei' },
       contact: { usage: 'contact', description: 'Como falar comigo' },
