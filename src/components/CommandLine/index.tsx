@@ -1,12 +1,12 @@
 import { forwardRef, useState } from 'react';
-import { formatPrompt } from '../../core/prompt';
-import { Cursor, Input, InputArea, Line, Mirror, Prompt } from './styles';
+import Prompt from '../Prompt';
+import { Cursor, Input, InputArea, Line, Mirror } from './styles';
 import { ICommandLine } from './types';
 
 // The input itself is transparent. The mirror behind it draws the text and the
 // cursor, and its height makes long commands wrap.
 const CommandLine = forwardRef<HTMLTextAreaElement, ICommandLine>(
-  ({ currentDirectory, command, onCommandChange, onKeyDown }, ref) => {
+  ({ label, currentDirectory, command, onCommandChange, onKeyDown }, ref) => {
     // Remembers which command the caret belongs to: when the command is
     // replaced (history, autocomplete) the caret goes to the end.
     const [caret, setCaret] = useState({ command, position: 0 });
@@ -15,7 +15,7 @@ const CommandLine = forwardRef<HTMLTextAreaElement, ICommandLine>(
 
     return (
       <Line>
-        <Prompt>{formatPrompt(currentDirectory)}</Prompt>
+        <Prompt currentDirectory={currentDirectory} />
         <InputArea>
           <Mirror aria-hidden="true">
             {command.slice(0, position)}
@@ -25,7 +25,7 @@ const CommandLine = forwardRef<HTMLTextAreaElement, ICommandLine>(
           <Input
             ref={ref}
             rows={1}
-            aria-label="Terminal input"
+            aria-label={label}
             value={command}
             onChange={({ target }) => {
               const value = target.value.replace(/[\r\n]+/g, ' ');

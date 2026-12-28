@@ -1,7 +1,7 @@
+import { messages } from '../i18n/messages';
 import { DirectoryType } from '../types/directory';
 import { complete } from './autocomplete';
 import { executeCommand } from './commandEngine';
-import { commandNames } from './commands';
 import { resolvePath } from './filesystem';
 
 const file = (name: string): DirectoryType => ({
@@ -21,8 +21,19 @@ const tree = dir(
   dir('projects', dir('web', file('terminal')), file('web-notes'))
 );
 
-const run = (input: string, currentDirectory = '') =>
-  executeCommand(input, { currentDirectory, directoryTree: tree });
+const run = (input: string, currentDirectory = '', language: 'en' | 'pt' = 'en') =>
+  executeCommand(input, {
+    currentDirectory,
+    directoryTree: tree,
+    messages: messages[language],
+  });
+
+const list = (input: string, currentDirectory = '') => {
+  const output = run(input, currentDirectory).output?.[0];
+  return output?.type === 'list' ? output.items : [];
+};
+const names = (input: string, currentDirectory = '') =>
+  list(input, currentDirectory).map(({ text }) => text);
 
 describe('resolvePath', () => {
   it.each([
@@ -52,44 +63,60 @@ describe('resolvePath', () => {
 
 describe('commands', () => {
   it('ls lists the given directory, at any depth', () => {
-    expect(run('ls').output).toEqual(['socials', 'projects']);
-    expect(run('ls projects').output).toEqual(['web', 'web-notes']);
-    expect(run('ls', 'projects/web').output).toEqual(['terminal']);
-    expect(run('ls -la socials').output).toEqual(['github', 'linkedin']);
-    expect(run('ls nope').error).toEqual([
-      'ls: nope: No such file or directory',
+    expect(names('ls')).toEqual(['socials/', 'projects/']);
+    expect(names('ls projects')).toEqual(['web/', 'web-notes']);
+    expect(names('ls', 'projects/web')).toEqual(['terminal']);
+    expect(names('ls -la socials')).toEqual(['github', 'linkedin']);
+    expect(run('ls nope').error).toBe('ls: nope: No such file or folder');
+  });
+
+  it('ls entries carry commands that work from anywhere', () => {
+    expect(list('ls ../projects', 'socials').map((i) => i.command)).toEqual([
+      'ls ~/projects/web',
+      'open ~/projects/web-notes',
     ]);
+  });
+
+  it('lang switches language and rejects unknown ones', () => {
+    expect(run('lang pt').nextLanguage).toBe('pt');
+    expect(run('lang pt-BR').nextLanguage).toBe('pt');
+    expect(run('lang').nextLanguage).toBeUndefined();
+    expect(run('lang fr').error).toContain('Unknown language');
+  });
+
+  it('reports errors in the current language', () => {
+    expect(run('cd nope', '', 'pt').error).toBe(
+      'cd: nope: Arquivo ou pasta não encontrado'
+    );
   });
 
   it('cd moves, goes home without arguments, and reports errors', () => {
     expect(run('cd ../projects', 'socials').nextDirectory).toBe('projects');
     expect(run('cd', 'socials').nextDirectory).toBe('');
-    expect(run('cd nope').error).toEqual([
-      'cd: nope: No such file or directory',
-    ]);
-    expect(run('cd socials/github').error).toEqual([
-      'cd: socials/github: Not a directory',
-    ]);
+    expect(run('cd nope').error).toBe('cd: nope: No such file or folder');
+    expect(run('cd socials/github').error).toBe(
+      'cd: socials/github: Not a folder'
+    );
   });
 
   it('open and ./ run a file action', () => {
     const action = { type: 'external-link', url: 'https://example.com/github' };
     expect(run('open socials/github').action).toEqual(action);
     expect(run('./github', 'socials').action).toEqual(action);
-    expect(run('open socials').error).toEqual(['open: socials: Is a directory']);
+    expect(run('open socials').error).toBe('open: socials: Is a folder');
   });
 
   it.each(['nope', 'constructor', '__proto__'])(
     'reports "%s" as not found',
     (input) => {
-      expect(run(input).error).toEqual([`${input}: command not found`]);
+      expect(run(input).error).toBe(`${input}: command not found`);
     }
   );
 });
 
 describe('complete', () => {
   const tab = (input: string, cwd = '') =>
-    complete(input, cwd, tree, commandNames);
+    complete(input, cwd, tree);
 
   it.each([
     ['o', 'open '],
@@ -100,6 +127,7 @@ describe('complete', () => {
     ['./so', './socials/'],
     ['open projects/w', 'open projects/web'],
     ['cd projects/w', 'cd projects/web/'],
+    ['lang p', 'lang pt'],
     ['nope', 'nope'],
   ])('"%s" becomes "%s"', (input, value) => {
     expect(tab(input)).toEqual({ value, candidates: [] });

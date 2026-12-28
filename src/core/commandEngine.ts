@@ -1,5 +1,10 @@
+import { CommandName, commandNames } from './commandNames';
 import { commandRegistry } from './commands';
+import { richText } from './output';
 import { CommandContext, CommandResult } from './types';
+
+const isCommandName = (name: string): name is CommandName =>
+  (commandNames as readonly string[]).includes(name);
 
 export function executeCommand(
   input: string,
@@ -15,9 +20,11 @@ export function executeCommand(
   const [cmd, ...args] = trimmed.split(/\s+/);
   const name = cmd.toLowerCase();
 
-  // hasOwn, so that input like "constructor" isn't found on the prototype
-  if (!Object.hasOwn(commandRegistry, name)) {
-    return { error: [`${cmd}: command not found`] };
+  if (!isCommandName(name)) {
+    return {
+      error: `${cmd}: ${ctx.messages.commandNotFound}`,
+      output: [richText(ctx.messages.commandNotFoundHint)],
+    };
   }
 
   return commandRegistry[name](args.join(' '), ctx);

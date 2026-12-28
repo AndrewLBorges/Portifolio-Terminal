@@ -1,19 +1,27 @@
-import { formatPrompt } from '../../core/prompt';
-import { HistoryLine, OutputWrapper } from './styles';
-import { IHistoryLog } from './types';
+import { OutputEntry } from '../../types/output';
+import Output, { SelectCommand } from '../Output';
+import Prompt from '../Prompt';
+import { Entry, PromptLine } from './styles';
 
-const HistoryLog = ({ outputHistory }: IHistoryLog) => (
-  <div role="log" aria-label="Terminal output">
-    {outputHistory.map(({ prompt, currentDirectory, outputList }, index) => (
-      <div key={index}>
-        <HistoryLine>{`${formatPrompt(currentDirectory)} ${prompt}`}</HistoryLine>
+type HistoryLogProps = {
+  label: string;
+  outputHistory: OutputEntry[];
+  onSelect: SelectCommand;
+};
 
-        <OutputWrapper>
-          {outputList.map((output, outputIndex) => (
-            <HistoryLine key={outputIndex}>{output}</HistoryLine>
-          ))}
-        </OutputWrapper>
-      </div>
+const HistoryLog = ({ label, outputHistory, onSelect }: HistoryLogProps) => (
+  <div role="log" aria-label={label}>
+    {outputHistory.map(({ prompt, currentDirectory, output }, index) => (
+      <Entry key={index}>
+        {prompt !== undefined && (
+          <PromptLine>
+            <Prompt currentDirectory={currentDirectory} /> {prompt}
+          </PromptLine>
+        )}
+        {output.map((item, itemIndex) => (
+          <Output key={itemIndex} output={item} onSelect={onSelect} />
+        ))}
+      </Entry>
     ))}
   </div>
 );

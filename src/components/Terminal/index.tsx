@@ -1,38 +1,54 @@
-import { MouseEvent, useLayoutEffect, useReducer, useRef } from 'react';
+import {
+  MouseEvent,
+  useEffect,
+  useLayoutEffect,
+  useReducer,
+  useRef,
+} from 'react';
 import { complete } from '../../core/autocomplete';
 import { executeCommand } from '../../core/commandEngine';
-import { commandNames } from '../../core/commands';
+import { errorText } from '../../core/output';
 import { directoryTree } from '../../data/dirTree';
+import { detectLanguage, saveLanguage } from '../../i18n/language';
+import { messages as allMessages } from '../../i18n/messages';
 import { FileAction } from '../../types/directory';
+import { Output } from '../../types/output';
 import CommandLine from '../CommandLine';
 import HistoryLog from '../HistoryLog';
+import QuickCommands from '../QuickCommands';
 import { useTerminalKeyboard } from './hooks/useTerminalKeyboard';
-import { initialTerminalState, terminalReducer } from './reducer';
-import { Container } from './styles';
+import { createInitialState, terminalReducer } from './reducer';
+import { Container, Screen } from './styles';
+
+const isTouchScreen = () =>
+  window.matchMedia?.('(pointer: coarse)').matches ?? false;
 
 const Terminal = () => {
-  const [state, dispatch] = useReducer(terminalReducer, initialTerminalState);
-  const containerRef = useRef<HTMLDivElement>(null);
+  const [state, dispatch] = useReducer(terminalReducer, undefined, () =>
+    createInitialState(detectLanguage())
+  );
+  const screenRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const messages = allMessages[state.language];
+
+  useEffect(() => {
+    document.documentElement.lang = state.language;
+  }, [state.language]);
 
   // Keep the prompt in view after new output, or when a long command wraps
   useLayoutEffect(() => {
-    const container = containerRef.current;
-    if (container) container.scrollTop = container.scrollHeight;
+    const screen = screenRef.current;
+    if (screen) screen.scrollTop = screen.scrollHeight;
   }, [state.outputHistory, state.command]);
 
   const setCommand = (command: string) => {
     dispatch({ type: 'SET_COMMAND', payload: command });
   };
 
-  const addOutput = (outputList: string[]) => {
+  const addOutput = (prompt: string, output: Output[]) => {
     dispatch({
       type: 'ADD_OUTPUT',
-      payload: {
-        prompt: state.command,
-        outputList,
-        currentDirectory: state.currentDirectory,
-      },
+      payload: { prompt, output, currentDirectory: state.currentDirectory },
     });
   };
 
@@ -40,11 +56,14 @@ const Terminal = () => {
     const { value, candidates } = complete(
       state.command,
       state.currentDirectory,
-      directoryTree,
-      commandNames
+      directoryTree
     );
 
-    if (candidates.length > 0) addOutput(candidates);
+    if (candidates.length > 0) {
+      addOutput(state.command, [
+        { type: 'list', items: candidates.map((text) => ({ text })) },
+      ]);
+    }
     setCommand(value);
   };
 
@@ -56,14 +75,15 @@ const Terminal = () => {
     }
   };
 
-  const runCommand = () => {
-    const result = executeCommand(state.command, {
+  const runCommand = (command: string) => {
+    const result = executeCommand(command, {
       currentDirectory: state.currentDirectory,
       directoryTree,
+      messages,
     });
 
-    if (state.command.trim()) {
-      dispatch({ type: 'ADD_PROMPT_HISTORY', payload: state.command });
+    if (command.trim()) {
+      dispatch({ type: 'ADD_PROMPT_HISTORY', payload: command });
     }
 
     if (result.clear) {
@@ -71,8 +91,10 @@ const Terminal = () => {
       return;
     }
 
-    addOutput(result.error ?? result.output ?? []);
-    setCommand('');
+    addOutput(command, [
+      ...(result.error ? [errorText(result.error)] : []),
+      ...(result.output ?? []),
+    ]);
 
     if (result.nextDirectory !== undefined) {
       dispatch({
@@ -81,11 +103,27 @@ const Terminal = () => {
       });
     }
 
+    if (result.nextLanguage) {
+      dispatch({ type: 'SET_LANGUAGE', payload: result.nextLanguage });
+      saveLanguage(result.nextLanguage);
+    }
+
     if (result.action) handleFileAction(result.action);
   };
 
+  const selectCommand = (command: string, insert = false) => {
+    if (insert) setCommand(command);
+    else runCommand(command);
+
+    // On touch screens, focusing opens a keyboard that would cover the output
+    if (insert || !isTouchScreen()) inputRef.current?.focus();
+  };
+
   const handleKeyDown = useTerminalKeyboard({
-    onEnter: runCommand,
+    onEnter: () => {
+      runCommand(state.command);
+      setCommand('');
+    },
     onClear: () => dispatch({ type: 'CLEAR_TERMINAL' }),
     onAutocomplete: autoComplete,
     onHistoryDown: () => dispatch({ type: 'HISTORY_DOWN' }),
@@ -100,14 +138,25 @@ const Terminal = () => {
   };
 
   return (
-    <Container ref={containerRef} onClick={focusInput}>
-      <HistoryLog outputHistory={state.outputHistory} />
-      <CommandLine
-        ref={inputRef}
-        currentDirectory={state.currentDirectory}
-        command={state.command}
-        onCommandChange={setCommand}
-        onKeyDown={handleKeyDown}
+    <Container>
+      <Screen ref={screenRef} onClick={focusInput}>
+        <HistoryLog
+          label={messages.outputLabel}
+          outputHistory={state.outputHistory}
+          onSelect={selectCommand}
+        />
+        <CommandLine
+          ref={inputRef}
+          label={messages.inputLabel}
+          currentDirectory={state.currentDirectory}
+          command={state.command}
+          onCommandChange={setCommand}
+          onKeyDown={handleKeyDown}
+        />
+      </Screen>
+      <QuickCommands
+        label={messages.quickCommandsLabel}
+        onSelect={runCommand}
       />
     </Container>
   );

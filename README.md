@@ -15,7 +15,8 @@ Andrew Borges' portfolio, built as an interactive terminal with React, TypeScrip
 ## Where things live
 
 - `src/data/dirTree.ts`: the folders and files visitors can explore
-- `src/core/commands/`: one file per command, registered in `index.ts`
+- `src/core/commands/`: one file per command, registered in `index.ts` and `src/core/commandNames.ts`
+- `src/i18n/messages.ts`: every message, in English and Portuguese
 - `src/core/filesystem.ts`: path resolution shared by every command
 - `src/core/autocomplete.ts`: Tab completion
 - `src/components/Terminal/`: the terminal UI and its state

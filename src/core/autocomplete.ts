@@ -1,4 +1,6 @@
+import { languages } from '../i18n/messages';
 import { DirectoryType } from '../types/directory';
+import { commandNames } from './commandNames';
 import { getPathCompletions } from './filesystem';
 
 export type Completion = {
@@ -19,8 +21,7 @@ const commonPrefix = (words: string[]): string => {
 export const complete = (
   input: string,
   currentDirectory: string,
-  tree: DirectoryType,
-  commandNames: string[]
+  tree: DirectoryType
 ): Completion => {
   const [, command, separator, argument] =
     /^\s*(\S*)(\s*)(.*)$/.exec(input) ?? [];
@@ -39,7 +40,11 @@ export const complete = (
     const nameStart = path.lastIndexOf('/') + 1;
     base = input.slice(0, input.length - path.length + nameStart);
     partial = path.slice(nameStart);
-    matches = getPathCompletions(currentDirectory, path, tree);
+    if (command.toLowerCase() === 'lang') {
+      matches = languages.filter((language) => language.startsWith(partial));
+    } else {
+      matches = getPathCompletions(currentDirectory, path, tree);
+    }
     if (command.toLowerCase() === 'cd') {
       matches = matches.filter((match) => match.endsWith('/'));
     }

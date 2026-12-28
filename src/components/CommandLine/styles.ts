@@ -1,22 +1,16 @@
 import styled, { css, keyframes } from 'styled-components';
 
 export const Line = styled.div`
-    font-family: 'Inconsolata', monospace;
-    font-size: 2rem;
     display: flex;
     flex-wrap: wrap;
-    column-gap: 1rem;
-`
-
-export const Prompt = styled.span`
-    min-width: 0;
-    overflow-wrap: anywhere;
+    column-gap: 1ch;
 `
 
 export const InputArea = styled.div`
     display: grid;
     flex: 1;
-    min-width: 8ch;
+    /* Below this, the input moves to its own line under the prompt */
+    min-width: 16ch;
 `
 
 // Both layers must lay text out identically to stay aligned

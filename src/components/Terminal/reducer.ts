@@ -1,12 +1,17 @@
+import { welcomeOutput } from '../../core/welcome';
+import { Language, messages } from '../../i18n/messages';
 import { TerminalState, TerminalAction } from './types';
 
-export const initialTerminalState: TerminalState = {
+export const createInitialState = (language: Language): TerminalState => ({
+  language,
   command: '',
   promptHistory: [],
   historyIndex: null,
   currentDirectory: '',
-  outputHistory: [],
-};
+  outputHistory: [
+    { currentDirectory: '', output: welcomeOutput(messages[language]) },
+  ],
+});
 
 export function terminalReducer(
   state: TerminalState,
@@ -65,6 +70,9 @@ export function terminalReducer(
 
     case 'SET_CURRENT_DIRECTORY':
       return { ...state, currentDirectory: action.payload };
+
+    case 'SET_LANGUAGE':
+      return { ...state, language: action.payload };
 
     default:
       return state;

@@ -1,6 +1,9 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Terminal from '.';
+import { detectLanguage } from '../../i18n/language';
+
+beforeEach(() => localStorage.clear());
 
 const setup = () => {
   render(<Terminal />);
@@ -24,7 +27,7 @@ describe('Terminal', () => {
   it('echoes an empty line without adding it to the history', async () => {
     const { user, input, log } = setup();
     await user.type(input, 'ls{Enter}{Enter}');
-    expect(log.children).toHaveLength(2);
+    expect(log.children).toHaveLength(3);
     await user.keyboard('{ArrowUp}');
     expect(input).toHaveValue('ls');
     await user.keyboard('{ArrowDown}');
@@ -71,5 +74,48 @@ describe('Terminal', () => {
       'noopener,noreferrer'
     );
     open.mockRestore();
+  });
+
+  it('greets visitors, and runs commands they click', async () => {
+    const { user, input, log } = setup();
+    expect(
+      screen.getByRole('heading', { name: 'Andrew Borges' })
+    ).toBeInTheDocument();
+    await user.click(within(log).getByRole('button', { name: 'ls' }));
+    await user.click(within(log).getByRole('button', { name: 'socials/' }));
+    expect(log).toHaveTextContent('visitor@andrew:~$ ls ~/socialsgithub');
+    expect(input).toHaveFocus();
+  });
+
+  it('types commands that need an argument instead of running them', async () => {
+    const { user, input, log } = setup();
+    await user.type(input, 'help{Enter}');
+    await user.click(within(log).getByRole('button', { name: 'cd <folder>' }));
+    expect(input).toHaveValue('cd ');
+  });
+
+  it('keeps a half-typed command when another one is clicked', async () => {
+    const { user, input, log } = setup();
+    await user.type(input, 'open soc');
+    await user.click(within(log).getByRole('button', { name: 'ls' }));
+    expect(input).toHaveValue('open soc');
+  });
+
+  it('switches language and remembers it', async () => {
+    const { user, input, log } = setup();
+    await user.type(input, 'lang pt{Enter}nada{Enter}');
+    expect(log).toHaveTextContent('Idioma alterado para português');
+    expect(log).toHaveTextContent('nada: comando não encontrado');
+    expect(document.documentElement.lang).toBe('pt');
+    expect(detectLanguage()).toBe('pt');
+  });
+
+  it("starts in the browser's language", () => {
+    const languages = vi
+      .spyOn(navigator, 'languages', 'get')
+      .mockReturnValue(['fr-FR', 'pt-BR', 'en-US']);
+    render(<Terminal />);
+    expect(screen.getByRole('log')).toHaveTextContent('Boas-vindas');
+    languages.mockRestore();
   });
 });

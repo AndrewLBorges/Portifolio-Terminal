@@ -2,26 +2,21 @@ import { resolvePath } from '../filesystem';
 import { CommandHandler } from '../types';
 
 export const openCommand: CommandHandler = (arg, ctx) => {
-  if (!arg) {
-    return { error: ['open: missing file operand'] };
-  }
+  const { messages } = ctx;
+
+  if (!arg) return { error: `open: ${messages.missingFile}` };
 
   const target = resolvePath(ctx.currentDirectory, arg, ctx.directoryTree);
 
-  if (!target) {
-    return { error: [`open: ${arg}: No such file`] };
-  }
+  if (!target) return { error: `open: ${arg}: ${messages.notFound}` };
 
-  if (!target.node.isFile) {
-    return { error: [`open: ${arg}: Is a directory`] };
-  }
+  const { name, isFile, action } = target.node;
 
-  if (!target.node.action) {
-    return { error: [`open: ${arg}: No executable action`] };
-  }
+  if (!isFile) return { error: `open: ${arg}: ${messages.isADirectory}` };
+  if (!action) return { error: `open: ${arg}: ${messages.noAction}` };
 
   return {
-    output: [`Opening ${target.node.name}...`],
-    action: target.node.action,
+    output: [{ type: 'text', segments: [{ text: messages.opening(name) }] }],
+    action,
   };
 };

@@ -8,12 +8,10 @@ export const cdCommand: CommandHandler = (args, ctx) => {
     ctx.directoryTree
   );
 
-  if (!target) {
-    return { error: [`cd: ${args}: No such file or directory`] };
-  }
+  if (!target) return { error: `cd: ${args}: ${ctx.messages.notFound}` };
 
   if (target.node.isFile) {
-    return { error: [`cd: ${args}: Not a directory`] };
+    return { error: `cd: ${args}: ${ctx.messages.notADirectory}` };
   }
 
   return { nextDirectory: target.path };

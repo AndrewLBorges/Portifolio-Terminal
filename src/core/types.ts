@@ -1,16 +1,21 @@
+import { Language, Messages } from '../i18n/messages';
 import { DirectoryType, FileAction } from '../types/directory';
+import { Output } from '../types/output';
 
 export type CommandContext = {
   currentDirectory: string;
   directoryTree: DirectoryType;
+  messages: Messages;
 };
 
 export type CommandResult = {
-  output?: string[];
-  error?: string[];
+  error?: string;
+  /** Shown after the error, if there is one. */
+  output?: Output[];
   action?: FileAction;
   /** Directory to move to, as a path from the root ('' is the root). */
   nextDirectory?: string;
+  nextLanguage?: Language;
   clear?: boolean;
 };
 
