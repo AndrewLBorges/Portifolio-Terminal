@@ -7,6 +7,13 @@ export type Language = (typeof languages)[number];
 export type Messages = {
   /** `Backticks` mark clickable commands. */
   welcome: string[];
+  firstVisit: string;
+  lastVisit: (date: string) => string;
+  noteTitle: string;
+  note: Record<
+    'about' | 'skills' | 'experience' | 'contact' | 'ls' | 'clear' | 'help',
+    string
+  >;
   inputLabel: string;
   outputLabel: string;
   quickCommandsLabel: string;
@@ -28,10 +35,23 @@ export type Messages = {
 export const messages: Record<Language, Messages> = {
   en: {
     welcome: [
-      'Welcome to my portfolio. It works like a terminal: type a command, or select any underlined one.',
-      'Start with `about` to meet me, `ls` to look around, or `help` to see every command.',
+      "Hi, I'm Andrew. You just logged in to my portfolio.",
+      'Type a command, or pick anything underlined.',
+      'New here? Run `about`, then see what `ls` turns up.',
       'Prefere português? `lang pt`',
     ],
+    firstVisit: 'First login from this browser',
+    lastVisit: (date) => `Last login: ${date}`,
+    noteTitle: 'Cheat sheet',
+    note: {
+      about: 'who I am',
+      skills: 'what I use',
+      experience: 'past work',
+      contact: 'say hi',
+      ls: 'look around',
+      clear: 'tidy up',
+      help: 'all the rest',
+    },
     inputLabel: 'Terminal input',
     outputLabel: 'Terminal output',
     quickCommandsLabel: 'Quick commands',
@@ -63,10 +83,23 @@ export const messages: Record<Language, Messages> = {
   },
   pt: {
     welcome: [
-      'Boas-vindas ao meu portfólio. Ele funciona como um terminal: digite um comando ou selecione qualquer um sublinhado.',
-      'Comece com `about` para me conhecer, `ls` para explorar, ou `help` para ver todos os comandos.',
+      'Oi, sou Andrew. Você acabou de entrar no meu portfólio.',
+      'Digite um comando ou escolha qualquer item sublinhado.',
+      'Primeira vez aqui? Rode `about` e depois veja o que aparece com `ls`.',
       'Prefer English? `lang en`',
     ],
+    firstVisit: 'Primeiro acesso neste navegador',
+    lastVisit: (date) => `Último acesso: ${date}`,
+    noteTitle: 'Cola',
+    note: {
+      about: 'quem eu sou',
+      skills: 'o que eu uso',
+      experience: 'carreira',
+      contact: 'dê um oi',
+      ls: 'explorar',
+      clear: 'limpar tudo',
+      help: 'todo o resto',
+    },
     inputLabel: 'Entrada do terminal',
     outputLabel: 'Saída do terminal',
     quickCommandsLabel: 'Comandos rápidos',

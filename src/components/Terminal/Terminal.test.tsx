@@ -115,7 +115,7 @@ describe('Terminal', () => {
       .spyOn(navigator, 'languages', 'get')
       .mockReturnValue(['fr-FR', 'pt-BR', 'en-US']);
     render(<Terminal />);
-    expect(screen.getByRole('log')).toHaveTextContent('Boas-vindas');
+    expect(screen.getByRole('log')).toHaveTextContent('Oi, sou Andrew');
     languages.mockRestore();
   });
 
@@ -131,4 +131,22 @@ describe('Terminal', () => {
       expect(screen.queryByText(/No such file|não encontrado/)).toBeNull();
     }
   );
+
+  it('runs commands from the sticky note', async () => {
+    const { user, input, log } = setup();
+    const note = screen.getByRole('complementary', { hidden: true });
+    await user.click(
+      within(note).getByRole('button', { name: /^contact/, hidden: true })
+    );
+    expect(log).toHaveTextContent('visitor@andrew:~$ contact');
+    expect(input).toHaveFocus();
+  });
+
+  it('greets returning visitors with their last visit', () => {
+    const first = render(<Terminal />);
+    expect(screen.getByRole('log')).toHaveTextContent('First login');
+    first.unmount();
+    render(<Terminal />);
+    expect(screen.getByRole('log')).toHaveTextContent('Last login: ');
+  });
 });

@@ -4,29 +4,36 @@ import {
   useLayoutEffect,
   useReducer,
   useRef,
+  useState,
 } from 'react';
 import { complete } from '../../core/autocomplete';
 import { executeCommand } from '../../core/commandEngine';
 import { errorText } from '../../core/output';
 import { directoryTree } from '../../data/dirTree';
 import { detectLanguage, saveLanguage } from '../../i18n/language';
+import { loadLastVisit, saveVisit } from '../../visits/lastVisit';
 import { messages as allMessages } from '../../i18n/messages';
 import { FileAction } from '../../types/directory';
 import { Output } from '../../types/output';
 import CommandLine from '../CommandLine';
 import HistoryLog from '../HistoryLog';
 import QuickCommands from '../QuickCommands';
+import StickyNote from '../StickyNote';
 import { useTerminalKeyboard } from './hooks/useTerminalKeyboard';
 import { createInitialState, terminalReducer } from './reducer';
-import { Container, Screen } from './styles';
+import { Container, Controls, Screen } from './styles';
+
+const NOTE_ID = 'sticky-note';
 
 const isTouchScreen = () =>
   window.matchMedia?.('(pointer: coarse)').matches ?? false;
 
 const Terminal = () => {
   const [state, dispatch] = useReducer(terminalReducer, undefined, () =>
-    createInitialState(detectLanguage())
+    createInitialState(detectLanguage(), loadLastVisit())
   );
+  // Only matters on small screens; on wide ones the note is always visible
+  const [noteOpen, setNoteOpen] = useState(false);
   const screenRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const messages = allMessages[state.language];
@@ -34,6 +41,8 @@ const Terminal = () => {
   useEffect(() => {
     document.documentElement.lang = state.language;
   }, [state.language]);
+
+  useEffect(saveVisit, []);
 
   // Keep the prompt in view after new output, or when a long command wraps
   useLayoutEffect(() => {
@@ -116,6 +125,8 @@ const Terminal = () => {
     if (insert) setCommand(command);
     else runCommand(command);
 
+    setNoteOpen(false);
+
     // On touch screens, focusing opens a keyboard that would cover the output
     if (insert || !isTouchScreen()) inputRef.current?.focus();
   };
@@ -132,6 +143,7 @@ const Terminal = () => {
   });
 
   const focusInput = (event: MouseEvent) => {
+    setNoteOpen(false);
     // Don't steal focus from text being selected to copy
     if (event.target === inputRef.current) return;
     if (window.getSelection()?.toString()) return;
@@ -155,10 +167,22 @@ const Terminal = () => {
           onKeyDown={handleKeyDown}
         />
       </Screen>
-      <QuickCommands
-        label={messages.quickCommandsLabel}
-        onSelect={runCommand}
-      />
+      <Controls>
+        <StickyNote
+          id={NOTE_ID}
+          open={noteOpen}
+          messages={messages}
+          onSelect={selectCommand}
+        />
+        <QuickCommands
+          label={messages.quickCommandsLabel}
+          noteLabel={messages.noteTitle}
+          noteId={NOTE_ID}
+          noteOpen={noteOpen}
+          onToggleNote={() => setNoteOpen((open) => !open)}
+          onSelect={selectCommand}
+        />
+      </Controls>
     </Container>
   );
 };

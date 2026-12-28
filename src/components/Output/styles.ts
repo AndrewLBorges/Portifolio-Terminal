@@ -2,11 +2,6 @@ import styled from 'styled-components';
 import { Tone } from '../../types/output';
 import { toneColors } from '../colors';
 
-export const Title = styled.h1`
-    font-size: 1.6em;
-    font-weight: 700;
-`
-
 export const Heading = styled.h2`
     font-weight: 700;
     color: ${toneColors.directory};

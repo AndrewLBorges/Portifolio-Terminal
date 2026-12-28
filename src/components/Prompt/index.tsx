@@ -1,5 +1,5 @@
 import styled from 'styled-components';
-import { toneColors } from '../colors';
+import { colors, toneColors } from '../colors';
 
 const Wrapper = styled.span`
     min-width: 0;
@@ -7,7 +7,7 @@ const Wrapper = styled.span`
 `
 
 const User = styled.span`
-    color: ${toneColors.command};
+    color: ${colors.user};
 `
 
 const Path = styled.span`

@@ -1,5 +1,6 @@
 import { Output as OutputType, Segment } from '../../types/output';
-import { CommandButton, Heading, List, Table, Text, Title, Toned } from './styles';
+import Banner from '../Banner';
+import { CommandButton, Heading, List, Table, Text, Toned } from './styles';
 
 export type SelectCommand = (command: string, insert?: boolean) => void;
 
@@ -29,8 +30,8 @@ type OutputProps = { output: OutputType; onSelect: SelectCommand };
 
 const Output = ({ output, onSelect }: OutputProps) => {
   switch (output.type) {
-    case 'title':
-      return <Title>{output.text}</Title>;
+    case 'banner':
+      return <Banner text={output.text} />;
 
     case 'heading':
       return <Heading>{output.text}</Heading>;

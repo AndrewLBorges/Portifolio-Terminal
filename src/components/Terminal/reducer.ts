@@ -2,14 +2,20 @@ import { welcomeOutput } from '../../core/welcome';
 import { Language, messages } from '../../i18n/messages';
 import { TerminalState, TerminalAction } from './types';
 
-export const createInitialState = (language: Language): TerminalState => ({
+export const createInitialState = (
+  language: Language,
+  lastVisit: Date | null
+): TerminalState => ({
   language,
   command: '',
   promptHistory: [],
   historyIndex: null,
   currentDirectory: '',
   outputHistory: [
-    { currentDirectory: '', output: welcomeOutput(messages[language]) },
+    {
+      currentDirectory: '',
+      output: welcomeOutput(messages[language], language, lastVisit),
+    },
   ],
 });
 
