@@ -11,12 +11,15 @@ import {
   PerspectiveCamera,
   PlaneGeometry,
   PointLight,
+  Raycaster,
   Scene,
   SpotLight,
+  Vector2,
   Vector3,
   WebGLRenderer,
 } from 'three';
 import { createComputer, GLASS, GLASS_CENTER } from './computer';
+import { createDisks, DiskInfo } from './disks';
 import { createKeyboard } from './keyboard';
 import { projectOntoPlane } from './projection';
 
@@ -34,6 +37,7 @@ export type Room = {
   /** Moves back into the screen, then calls back. */
   leave: (onLeft: () => void) => void;
   enter: () => void;
+  renameDisks: (disks: DiskInfo[]) => void;
   dispose: () => void;
 };
 
@@ -41,7 +45,12 @@ export type Room = {
  * Builds the 3D room inside `host`, and keeps `screen` (the terminal's
  * element) drawn over the monitor's glass. Throws if WebGL isn't available.
  */
-export const createRoom = (host: HTMLElement, screen: HTMLElement): Room => {
+export const createRoom = (
+  host: HTMLElement,
+  screen: HTMLElement,
+  projects: DiskInfo[],
+  onDiskInserted: (slug: string) => void
+): Room => {
   const renderer = new WebGLRenderer({ antialias: true });
   const canvas = renderer.domElement;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -62,6 +71,25 @@ export const createRoom = (host: HTMLElement, screen: HTMLElement): Room => {
   const keyboard = createKeyboard(plastic);
   keyboard.group.position.set(-0.3, 0, 4.4);
   keyboard.group.rotation.x = 0.05;
+
+  const listeners = new AbortController();
+  const { signal } = listeners;
+
+  let busyTimer = 0;
+  const blinkActivity = (milliseconds: number) => {
+    computer.setBusy(true);
+    clearTimeout(busyTimer);
+    busyTimer = window.setTimeout(() => {
+      computer.setBusy(false);
+      wake();
+    }, milliseconds);
+  };
+
+  const disks = createDisks(projects, (slug) => {
+    blinkActivity(1200);
+    onDiskInserted(slug);
+    if (poseName !== 'glass') goTo('close');
+  });
 
   const desk = new Mesh(
     new PlaneGeometry(60, 26),
@@ -90,7 +118,7 @@ export const createRoom = (host: HTMLElement, screen: HTMLElement): Room => {
   glow.position.set(0, 3.6, 3.7);
 
   scene.add(
-    computer.group, keyboard.group, desk, wall,
+    computer.group, keyboard.group, disks.group, desk, wall,
     new HemisphereLight('#b0a6e6', '#5a4632', 1.1),
     lamp, lamp.target, glow
   );
@@ -188,6 +216,7 @@ export const createRoom = (host: HTMLElement, screen: HTMLElement): Room => {
   const render = (seconds: number): boolean => {
     const moving = moveCamera(seconds);
     const typing = keyboard.update(seconds);
+    const loading = disks.update(reducedMotion ? 10 : seconds);
     screen.style.transform = projectOntoPlane(
       camera, glassMatrix, GLASS, layout, viewport
     );
@@ -199,7 +228,7 @@ export const createRoom = (host: HTMLElement, screen: HTMLElement): Room => {
       arrived();
       return false;
     }
-    return moving || typing;
+    return moving || typing || loading;
   };
 
   // Only draws while something moves, to spare the visitor's battery
@@ -210,7 +239,7 @@ export const createRoom = (host: HTMLElement, screen: HTMLElement): Room => {
     if (render(seconds)) frame = requestAnimationFrame(tick);
   };
   const wake = () => {
-    if (frame) return;
+    if (frame || signal.aborted) return;
     previous = performance.now();
     frame = requestAnimationFrame(tick);
   };
@@ -229,16 +258,26 @@ export const createRoom = (host: HTMLElement, screen: HTMLElement): Room => {
     layout.height = (layout.width * GLASS.height) / GLASS.width;
     screen.style.width = `${layout.width}px`;
     screen.style.height = `${layout.height}px`;
+    disks.place(viewport.width < 760);
     camera.aspect = viewport.width / viewport.height;
     camera.updateProjectionMatrix();
     renderer.setSize(viewport.width, viewport.height);
     wake();
   };
 
-  const listeners = new AbortController();
-  const { signal } = listeners;
   let drag: { x: number; y: number; moved: boolean } | undefined;
-  let busyTimer = 0;
+
+  /** The disk under the pointer. */
+  const pickDisk = (event: PointerEvent): string | undefined => {
+    const pointer = new Vector2(
+      (event.clientX / viewport.width) * 2 - 1,
+      1 - (event.clientY / viewport.height) * 2
+    );
+    const raycaster = new Raycaster();
+    raycaster.setFromCamera(pointer, camera);
+    // Anything in front of a disk blocks it
+    return disks.find(raycaster.intersectObjects(scene.children)[0]?.object);
+  };
 
   window.addEventListener('resize', resize, { signal });
   window.addEventListener('blur', () => { keyboard.releaseAll(); wake(); }, { signal });
@@ -247,9 +286,7 @@ export const createRoom = (host: HTMLElement, screen: HTMLElement): Room => {
     (event) => {
       keyboard.press(event.code, true);
       if (event.key === 'Enter') {
-        computer.setBusy(true);
-        clearTimeout(busyTimer);
-        busyTimer = window.setTimeout(() => { computer.setBusy(false); wake(); }, 350);
+        blinkActivity(350);
       }
       wake();
     },
@@ -281,7 +318,14 @@ export const createRoom = (host: HTMLElement, screen: HTMLElement): Room => {
   canvas.addEventListener(
     'pointermove',
     (event) => {
-      if (!drag || poseName === 'glass') return;
+      if (poseName === 'glass') return;
+      if (!drag) {
+        const disk = pickDisk(event);
+        disks.hover(disk);
+        canvas.style.cursor = disk ? 'pointer' : 'grab';
+        wake();
+        return;
+      }
       const x = event.clientX - drag.x;
       const y = event.clientY - drag.y;
       if (!drag.moved && Math.hypot(x, y) < 5) return;
@@ -295,14 +339,27 @@ export const createRoom = (host: HTMLElement, screen: HTMLElement): Room => {
     { signal }
   );
   const endDrag = (event: PointerEvent) => {
-    if (event.type === 'pointerup' && drag && !drag.moved && poseName === 'close') {
-      goTo('desk');
+    if (event.type === 'pointerup' && drag && !drag.moved && poseName !== 'glass') {
+      const disk = pickDisk(event);
+      if (disk) {
+        disks.hover(undefined);
+        disks.toggle(disk);
+        wake();
+      } else if (poseName === 'close') {
+        goTo('desk');
+      }
     }
     drag = undefined;
     canvas.style.cursor = 'grab';
   };
   canvas.addEventListener('pointerup', endDrag, { signal });
   canvas.addEventListener('pointercancel', endDrag, { signal });
+
+  // The labels are handwritten, once the font is here
+  document.fonts
+    .load("40px 'Gochi Hand'")
+    .then(() => { disks.redraw(); wake(); })
+    .catch(() => {});
 
   screen.style.transformOrigin = '0 0';
   resize();
@@ -312,6 +369,7 @@ export const createRoom = (host: HTMLElement, screen: HTMLElement): Room => {
 
   return {
     enter: () => { onArrive = undefined; goTo('desk'); },
+    renameDisks: (renamed) => { disks.rename(renamed); wake(); },
     leave: (onLeft) => { onArrive = onLeft; goTo('glass'); },
     dispose: () => {
       cancelAnimationFrame(frame);
@@ -325,6 +383,7 @@ export const createRoom = (host: HTMLElement, screen: HTMLElement): Room => {
         object.geometry.dispose();
         (object.material as Material).dispose();
       });
+      disks.dispose();
       lamp.dispose();
       renderer.dispose();
       renderer.forceContextLoss();

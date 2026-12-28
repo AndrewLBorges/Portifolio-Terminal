@@ -123,4 +123,13 @@ export const Hint = styled.p`
     font: 1rem/1.4 'Inconsolata', monospace;
     text-align: left;
     pointer-events: none;
+
+    /* Leaves the desk clear, where the disks are */
+    @media (max-width: 1099.98px) {
+        top: 1rem;
+        right: 1rem;
+        bottom: auto;
+        left: 1rem;
+        max-width: none;
+    }
 `

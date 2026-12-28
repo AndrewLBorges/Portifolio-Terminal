@@ -20,6 +20,9 @@ import { colors } from '../colors';
 export const GLASS = { width: 4, height: 3 };
 export const GLASS_CENTER = { x: 0, y: 4.25, z: 2 };
 
+/** The mouth of the 3½" drive, where the project disks go. */
+export const DRIVE_SLOT = { x: 2.05, y: 0.56, z: 2.62 };
+
 const FRONT = 2.06;
 
 const roundedRect = <T extends Path>(
@@ -136,7 +139,7 @@ const createMonitor = (plastic: Material, shade: Material) => {
 const createCase = (plastic: Material, shade: Material, activity: Material) => {
   const group = new Group();
   const slot = new MeshStandardMaterial({ color: '#2c2838', roughness: 0.8 });
-  const front = 2.62;
+  const front = DRIVE_SLOT.z;
 
   const body = box(6.4, 1.6, 5.2, plastic, 0.09);
   body.position.y = 0.82;
@@ -145,7 +148,7 @@ const createCase = (plastic: Material, shade: Material, activity: Material) => {
   // A 5¼" and a 3½" floppy drive
   const drives = [
     { x: 1.75, y: 1.13, width: 2.4, height: 0.56, mouth: 1.9 },
-    { x: 2.05, y: 0.5, width: 1.8, height: 0.42, mouth: 1.35 },
+    { x: DRIVE_SLOT.x, y: DRIVE_SLOT.y - 0.06, width: 1.8, height: 0.42, mouth: 1.35 },
   ];
   for (const drive of drives) {
     const face = box(drive.width, drive.height, 0.08, shade, 0.03);
@@ -179,23 +182,6 @@ const createCase = (plastic: Material, shade: Material, activity: Material) => {
   return group;
 };
 
-const createFloppy = () => {
-  const floppy = new Group();
-  const body = box(0.9, 0.05, 0.94, new MeshStandardMaterial({ color: '#4a3aa8', roughness: 0.6 }), 0.02);
-  const label = new Mesh(
-    new BoxGeometry(0.7, 0.01, 0.5),
-    new MeshStandardMaterial({ color: colors.text })
-  );
-  label.position.set(0, 0.027, 0.18);
-  const shutter = new Mesh(
-    new BoxGeometry(0.45, 0.012, 0.28),
-    new MeshStandardMaterial({ color: '#b9b6c4', metalness: 0.7, roughness: 0.35 })
-  );
-  shutter.position.set(0.05, 0.027, -0.32);
-  floppy.add(body, label, shutter);
-  return floppy;
-};
-
 const createMouse = (plastic: Material, shade: Material) => {
   const mouse = new Group();
   const body = box(0.66, 0.3, 1.05, plastic, 0.14);
@@ -217,15 +203,11 @@ export const createComputer = (plastic: MeshStandardMaterial) => {
   const mouse = createMouse(plastic, shade);
   mouse.position.set(3.75, 0, 4.3);
   mouse.rotation.y = -0.15;
-  const floppy = createFloppy();
-  floppy.position.set(-4.1, 0.03, 3.4);
-  floppy.rotation.y = 0.5;
 
   group.add(
     createCase(plastic, shade, activity),
     createMonitor(plastic, shade),
-    mouse,
-    floppy
+    mouse
   );
 
   return {

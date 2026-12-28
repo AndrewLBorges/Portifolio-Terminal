@@ -96,7 +96,7 @@ export const messages: Record<Language, Messages> = {
     unknownLanguage: 'Unknown language. Available: en, pt',
     unknownView: 'Unknown view. Available: 2d, 3d',
     viewFailed: 'This browser could not show the 3D view.',
-    viewHint: 'Click the screen to lean in, or drag to look around.',
+    viewHint: 'Click the screen to lean in, or a floppy disk to load a project. Drag to look around.',
     viewLoading: 'Loading...',
     // Each view's button leads to the other one
     viewButton: { '2d': 'View in 3D', '3d': 'Back to 2D' },
@@ -158,7 +158,7 @@ export const messages: Record<Language, Messages> = {
     unknownLanguage: 'Idioma desconhecido. Disponíveis: en, pt',
     unknownView: 'Visualização desconhecida. Disponíveis: 2d, 3d',
     viewFailed: 'Este navegador não conseguiu mostrar a versão 3D.',
-    viewHint: 'Clique na tela para chegar perto, ou arraste para olhar em volta.',
+    viewHint: 'Clique na tela para chegar perto, ou em um disquete para abrir um projeto. Arraste para olhar em volta.',
     viewLoading: 'Carregando...',
     viewButton: { '2d': 'Ver em 3D', '3d': 'Voltar ao 2D' },
   },

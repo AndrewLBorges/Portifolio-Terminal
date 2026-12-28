@@ -2,6 +2,7 @@ import {
   MouseEvent,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useReducer,
   useRef,
   useState,
@@ -11,6 +12,7 @@ import { executeCommand } from '../../core/commandEngine';
 import { errorText } from '../../core/output';
 import { View } from '../../core/views';
 import { directoryTree } from '../../data/dirTree';
+import { projects } from '../../data/projects';
 import { detectLanguage, saveLanguage } from '../../i18n/language';
 import { loadLastVisit, saveVisit } from '../../visits/lastVisit';
 import { messages as allMessages } from '../../i18n/messages';
@@ -54,6 +56,12 @@ const Terminal = () => {
   const screenRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const messages = allMessages[state.language];
+
+  const disks = useMemo(
+    () =>
+      projects.map(({ slug, name }) => ({ slug, name: name[state.language] })),
+    [state.language]
+  );
 
   useEffect(() => {
     document.documentElement.lang = state.language;
@@ -205,6 +213,11 @@ const Terminal = () => {
         <Room
           screenRef={frameRef}
           leaving={view === '2d'}
+          disks={disks}
+          onDiskInserted={(slug) => {
+            setHintShown(false);
+            runCommand(`cat ~/projects/${slug}`);
+          }}
           onReady={() => setOnMonitor(true)}
           onLeft={closeRoom}
           onFail={handleRoomFail}
