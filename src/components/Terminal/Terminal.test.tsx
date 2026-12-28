@@ -40,6 +40,9 @@ describe('Terminal', () => {
     expect(log).toBeEmptyDOMElement();
     await user.type(input, 'ls{Enter}{Control>}l{/Control}');
     expect(log).toBeEmptyDOMElement();
+    expect(
+      screen.getByRole('heading', { name: 'Andrew Borges' })
+    ).toBeInTheDocument();
   });
 
   it('completes with Tab and lists ambiguous matches', async () => {

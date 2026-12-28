@@ -15,6 +15,7 @@ import { loadLastVisit, saveVisit } from '../../visits/lastVisit';
 import { messages as allMessages } from '../../i18n/messages';
 import { FileAction } from '../../types/directory';
 import { Output } from '../../types/output';
+import Banner from '../Banner';
 import CommandLine from '../CommandLine';
 import HistoryLog from '../HistoryLog';
 import QuickCommands from '../QuickCommands';
@@ -153,6 +154,8 @@ const Terminal = () => {
   return (
     <Container>
       <Screen ref={screenRef} onClick={focusInput}>
+        {/* Outside the history, so clearing the terminal keeps it */}
+        <Banner text="Andrew Borges" />
         <HistoryLog
           label={messages.outputLabel}
           outputHistory={state.outputHistory}

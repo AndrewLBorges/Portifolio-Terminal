@@ -16,7 +16,7 @@ const print = keyframes`
 `
 
 const Heading = styled.h1`
-    margin: 0.6em 0 0.8em;
+    margin: 0 0 0.8em;
 
     svg {
         display: block;

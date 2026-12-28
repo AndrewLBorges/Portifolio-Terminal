@@ -90,7 +90,7 @@ export const messages: Record<Language, Messages> = {
     ],
     firstVisit: 'Primeiro acesso neste navegador',
     lastVisit: (date) => `Último acesso: ${date}`,
-    noteTitle: 'Cola',
+    noteTitle: 'Colinha',
     note: {
       about: 'quem eu sou',
       skills: 'o que eu uso',

@@ -27,6 +27,5 @@ export const welcomeOutput = (
       },
     ],
   },
-  { type: 'banner', text: 'Andrew Borges' },
   ...messages.welcome.map(richText),
 ];

@@ -15,7 +15,6 @@ export type Segment = {
 };
 
 export type Output =
-  | { type: 'banner'; text: string }
   | { type: 'heading'; text: string }
   | { type: 'text'; segments: Segment[] }
   | { type: 'list'; items: Segment[] }
