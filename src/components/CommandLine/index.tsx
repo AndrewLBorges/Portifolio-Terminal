@@ -1,5 +1,6 @@
 import { forwardRef, useState } from 'react';
 import Prompt from '../Prompt';
+import { isTouchScreen } from '../touch';
 import { Cursor, Input, InputArea, Line, Mirror } from './styles';
 import { ICommandLine } from './types';
 
@@ -39,7 +40,8 @@ const CommandLine = forwardRef<HTMLTextAreaElement, ICommandLine>(
               })
             }
             onKeyDown={onKeyDown}
-            autoFocus
+            // On touch screens the next tap anywhere would open the keyboard
+            autoFocus={!isTouchScreen()}
             autoCapitalize="none"
             autoComplete="off"
             autoCorrect="off"

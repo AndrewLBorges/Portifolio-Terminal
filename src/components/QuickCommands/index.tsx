@@ -63,7 +63,7 @@ const NoteIcon = () => (
   </svg>
 );
 
-// Keeps the on-screen keyboard as it was, open or closed
+// The terminal decides where the focus goes after a click
 const keepFocus = (event: React.MouseEvent) => event.preventDefault();
 
 type QuickCommandsProps = {

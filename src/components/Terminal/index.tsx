@@ -24,6 +24,7 @@ import HistoryLog from '../HistoryLog';
 import QuickCommands from '../QuickCommands';
 import Room from '../Room';
 import StickyNote from '../StickyNote';
+import { isTouchScreen } from '../touch';
 import { useTerminalKeyboard } from './hooks/useTerminalKeyboard';
 import { createInitialState, terminalReducer } from './reducer';
 import {
@@ -36,9 +37,6 @@ import {
 } from './styles';
 
 const NOTE_ID = 'sticky-note';
-
-const isTouchScreen = () =>
-  window.matchMedia?.('(pointer: coarse)').matches ?? false;
 
 const Terminal = () => {
   const [state, dispatch] = useReducer(terminalReducer, undefined, () =>
@@ -173,14 +171,22 @@ const Terminal = () => {
     if (result.action) handleFileAction(result.action);
   };
 
+  // After a click outside the input. On touch screens the keyboard would cover
+  // the output, and it reopens on any tap while the input has focus.
+  const settleFocus = () => {
+    if (isTouchScreen()) inputRef.current?.blur();
+    else inputRef.current?.focus();
+  };
+
   const selectCommand = (command: string, insert = false) => {
     if (insert) setCommand(command);
     else runCommand(command);
 
     setNoteOpen(false);
 
-    // On touch screens, focusing opens a keyboard that would cover the output
-    if (insert || !isTouchScreen()) inputRef.current?.focus();
+    // Inserted commands are there to be finished by typing
+    if (insert) inputRef.current?.focus();
+    else settleFocus();
   };
 
   const handleKeyDown = useTerminalKeyboard({
@@ -196,11 +202,18 @@ const Terminal = () => {
 
   const toggleView = () => {
     changeView(view === '2d' ? '3d' : '2d');
-    if (!isTouchScreen()) inputRef.current?.focus();
+    settleFocus();
+  };
+
+  const toggleNote = () => {
+    setNoteOpen((open) => !open);
+    settleFocus();
   };
 
   const focusInput = (event: MouseEvent) => {
     setNoteOpen(false);
+    // This tap only puts the note away
+    if (noteOpen && isTouchScreen()) return;
     // Don't steal focus from text being selected to copy
     if (event.target === inputRef.current) return;
     if (window.getSelection()?.toString()) return;
@@ -217,6 +230,7 @@ const Terminal = () => {
           onDiskInserted={(slug) => {
             setHintShown(false);
             runCommand(`cat ~/projects/${slug}`);
+            settleFocus();
           }}
           onReady={() => setOnMonitor(true)}
           onLeft={closeRoom}
@@ -259,7 +273,7 @@ const Terminal = () => {
               noteLabel={messages.noteTitle}
               noteId={NOTE_ID}
               noteOpen={noteOpen}
-              onToggleNote={() => setNoteOpen((open) => !open)}
+              onToggleNote={toggleNote}
               onSelect={selectCommand}
             />
           </Controls>

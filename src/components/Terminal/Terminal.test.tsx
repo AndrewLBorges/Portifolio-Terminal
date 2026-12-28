@@ -67,6 +67,44 @@ describe('Terminal', () => {
     expect(input).not.toHaveFocus();
   });
 
+  describe('on touch screens', () => {
+    beforeEach(() => {
+      vi.stubGlobal('matchMedia', (query: string) => ({
+        matches: query === '(pointer: coarse)',
+      }));
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    const getNoteButton = () =>
+      screen.getByRole('button', { name: 'Cheat sheet', hidden: true });
+
+    it('keeps the keyboard closed while the note is used', async () => {
+      const { user, input, log } = setup();
+      expect(input).not.toHaveFocus();
+      await user.click(getNoteButton());
+      expect(getNoteButton()).toHaveAttribute('aria-expanded', 'true');
+      expect(input).not.toHaveFocus();
+      await user.click(log);
+      expect(getNoteButton()).toHaveAttribute('aria-expanded', 'false');
+      expect(input).not.toHaveFocus();
+      await user.click(log);
+      expect(input).toHaveFocus();
+    });
+
+    it('closes the keyboard for the note and for quick commands', async () => {
+      const { user, input } = setup();
+      await user.click(input);
+      await user.click(getNoteButton());
+      expect(input).not.toHaveFocus();
+      await user.click(input);
+      const bar = screen.getByRole('navigation', { hidden: true });
+      await user.click(
+        within(bar).getByRole('button', { name: 'ls', hidden: true })
+      );
+      expect(input).not.toHaveFocus();
+    });
+  });
+
   it('opens links in a new tab', async () => {
     const open = vi.spyOn(window, 'open').mockReturnValue(null);
     const { user, input } = setup();
