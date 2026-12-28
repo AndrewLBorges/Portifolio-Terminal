@@ -1,5 +1,3 @@
-import { CommandHandler } from '../commandEngine';
+import { CommandHandler } from '../types';
 
-export const clearCommand: CommandHandler = (_, ctx) => {
-  ctx.clearTerminal();
-};
+export const clearCommand: CommandHandler = () => ({ clear: true });

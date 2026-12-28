@@ -1,105 +1,67 @@
 import { DirectoryType } from '../types/directory';
 
-export const getCurrentDirectory = (
-  target: string,
-  node: DirectoryType
-): DirectoryType | null => {
-  if (node.name === target) return node;
-
-  if (!node.subDir) return null;
-
-  for (const sub of node.subDir) {
-    const result = getCurrentDirectory(target, sub);
-    if (result) return result;
-  }
-
-  return null;
+export type ResolvedPath = {
+  node: DirectoryType;
+  /** Path from the root, without a leading slash ('' is the root). */
+  path: string;
 };
 
-export const findParentDirectory = (
-  tree: DirectoryType,
-  target: DirectoryType
-): DirectoryType | null => {
-  if (tree.subDir?.includes(target)) return tree;
-
-  for (const sub of tree.subDir ?? []) {
-    const parent = findParentDirectory(sub, target);
-    if (parent) return parent;
-  }
-
-  return null;
-};
-
-export const subDirIsFile = (
-  subDirs: DirectoryType[] | undefined,
-  name: string
-): boolean => {
-  return !!subDirs?.find((d) => d.name === name)?.isFile;
-};
-
+/**
+ * Resolves a path typed by the user. Supports relative and absolute paths,
+ * `.`, `..` and `~` (the home directory, which is the root of the tree).
+ */
 export const resolvePath = (
-  currentPath: string,
+  currentDirectory: string,
   inputPath: string,
   tree: DirectoryType
-): DirectoryType | null => {
-  const parts = inputPath.split('/').filter(Boolean);
+): ResolvedPath | null => {
+  const isAbsolute = /^(\/|~(\/|$))/.test(inputPath);
+  const fullPath = isAbsolute
+    ? inputPath.replace(/^~/, '')
+    : `${currentDirectory}/${inputPath}`;
 
-  let currentDir = tree;
+  const stack = [tree];
 
-  // Navigate to current directory first
-  if (currentPath) {
-    const currentParts = currentPath.split('/').filter(Boolean);
+  for (const part of fullPath.split('/').filter(Boolean)) {
+    const current = stack[stack.length - 1];
+    if (current.isFile) return null;
 
-    for (const part of currentParts) {
-      const next = currentDir.subDir?.find((d) => d.name === part && !d.isFile);
-      if (!next) return null;
-      currentDir = next;
+    if (part === '.') continue;
+
+    if (part === '..') {
+      if (stack.length > 1) stack.pop();
+      continue;
     }
-  }
 
-  // Resolve input path
-  for (const part of parts) {
-    const next = currentDir.subDir?.find((d) => d.name === part);
+    const next = current.subDir?.find((entry) => entry.name === part);
     if (!next) return null;
-    currentDir = next;
+    stack.push(next);
   }
 
-  return currentDir;
+  return {
+    node: stack[stack.length - 1],
+    path: stack
+      .slice(1)
+      .map((entry) => entry.name)
+      .join('/'),
+  };
 };
 
+/** Entries matching a partially typed path. Directories end with a slash. */
 export const getPathCompletions = (
-  currentPath: string,
+  currentDirectory: string,
   inputPath: string,
   tree: DirectoryType
 ): string[] => {
-  const parts = inputPath.split('/');
-  const partial = parts.pop() ?? '';
-
-  let baseDir = tree;
-
-  // Resolve current directory first
-  if (currentPath) {
-    const currentParts = currentPath.split('/').filter(Boolean);
-
-    for (const part of currentParts) {
-      const next = baseDir.subDir?.find((d) => d.name === part && !d.isFile);
-      if (!next) return [];
-      baseDir = next;
-    }
-  }
-
-  // Resolve path before the partial
-  for (const part of parts) {
-    if (!part) continue;
-
-    const next = baseDir.subDir?.find((d) => d.name === part && !d.isFile);
-    if (!next) return [];
-    baseDir = next;
-  }
-
-  return (
-    baseDir.subDir
-      ?.filter((entry) => entry.name.startsWith(partial))
-      .map((entry) => (entry.isFile ? entry.name : `${entry.name}/`)) ?? []
+  const nameStart = inputPath.lastIndexOf('/') + 1;
+  const directory = resolvePath(
+    currentDirectory,
+    inputPath.slice(0, nameStart),
+    tree
   );
+  const partial = inputPath.slice(nameStart);
+
+  return (directory?.node.subDir ?? [])
+    .filter((entry) => entry.name.startsWith(partial))
+    .map((entry) => (entry.isFile ? entry.name : `${entry.name}/`));
 };

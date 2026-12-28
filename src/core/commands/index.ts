@@ -1,12 +1,14 @@
-import { CommandHandler } from '../commandEngine';
-import { lsCommand } from './ls';
+import { CommandHandler } from '../types';
 import { cdCommand } from './cd';
 import { clearCommand } from './clear';
+import { lsCommand } from './ls';
 import { openCommand } from './open';
 
 export const commandRegistry: Record<string, CommandHandler> = {
-  ls: lsCommand,
   cd: cdCommand,
   clear: clearCommand,
+  ls: lsCommand,
   open: openCommand,
 };
+
+export const commandNames = Object.keys(commandRegistry);

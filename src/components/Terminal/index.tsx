@@ -1,104 +1,51 @@
-import { useReducer } from 'react';
-import { Container } from './styles';
-import HistoryLog from '../HistoryLog';
-import CommandLine from '../CommandLine';
+import { MouseEvent, useLayoutEffect, useReducer, useRef } from 'react';
+import { complete } from '../../core/autocomplete';
+import { executeCommand } from '../../core/commandEngine';
+import { commandNames } from '../../core/commands';
 import { directoryTree } from '../../data/dirTree';
-import * as Constants from '../../constants/commands';
-import { commandList } from '../../data/commandList';
-import { getCurrentDirectory, getPathCompletions } from '../../core/filesystem';
-import { terminalReducer, initialTerminalState } from './reducer';
-import { useTerminalKeyboard } from './hooks/useTerminalKeyboard';
-import { useCommandEngine } from '../../core/commandEngine/useCommandEngine';
 import { FileAction } from '../../types/directory';
+import CommandLine from '../CommandLine';
+import HistoryLog from '../HistoryLog';
+import { useTerminalKeyboard } from './hooks/useTerminalKeyboard';
+import { initialTerminalState, terminalReducer } from './reducer';
+import { Container } from './styles';
 
 const Terminal = () => {
   const [state, dispatch] = useReducer(terminalReducer, initialTerminalState);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
 
-  const { executeCommand } = useCommandEngine();
+  // Keep the prompt in view after new output, or when a long command wraps
+  useLayoutEffect(() => {
+    const container = containerRef.current;
+    if (container) container.scrollTop = container.scrollHeight;
+  }, [state.outputHistory, state.command]);
 
-  const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    dispatch({
-      type: 'SET_INPUT_WIDTH',
-      payload: event.target.value.length,
-    });
-
-    dispatch({
-      type: 'SET_COMMAND',
-      payload: event.target.value,
-    });
+  const setCommand = (command: string) => {
+    dispatch({ type: 'SET_COMMAND', payload: command });
   };
 
-  const clearInput = () => {
-    dispatch({ type: 'CLEAR_INPUT' });
-  };
-
-  const clearTerminal = () => {
-    dispatch({ type: 'CLEAR_TERMINAL' });
-  };
-
-  const addToPromptHistory = (prompt: string) => {
-    dispatch({ type: 'ADD_PROMPT_HISTORY', payload: prompt });
-  };
-
-  const updateOutput = (command: string, newOutput: string[]) => {
+  const addOutput = (outputList: string[]) => {
     dispatch({
       type: 'ADD_OUTPUT',
       payload: {
-        prompt: command,
-        outputList: newOutput,
-        currentDirectory:
-          state.currentDirectory.trim().length > 0
-            ? `/${state.currentDirectory}`
-            : state.currentDirectory,
+        prompt: state.command,
+        outputList,
+        currentDirectory: state.currentDirectory,
       },
     });
   };
 
-  const autoComplete = (currentValue: string) => {
-    const trimmed = currentValue.trimEnd();
-
-    if (!trimmed) return;
-
-    const spaceIndex = trimmed.indexOf(' ');
-
-    if (spaceIndex === -1) {
-      const match = commandList.find((cmd) =>
-        cmd.startsWith(trimmed.toLowerCase())
-      );
-
-      if (match) {
-        dispatch({ type: 'SET_COMMAND', payload: match });
-        dispatch({
-          type: 'SET_INPUT_WIDTH',
-          payload: match.length,
-        });
-      }
-      return;
-    }
-
-    const commandPart = trimmed.slice(0, spaceIndex);
-    const pathPart = trimmed.slice(spaceIndex + 1);
-
-    const matches = getPathCompletions(
+  const autoComplete = () => {
+    const { value, candidates } = complete(
+      state.command,
       state.currentDirectory,
-      pathPart,
-      directoryTree
+      directoryTree,
+      commandNames
     );
 
-    if (matches.length !== 1) return;
-
-    const lastSlashIndex = pathPart.lastIndexOf('/');
-    const basePath =
-      lastSlashIndex !== -1 ? pathPart.slice(0, lastSlashIndex + 1) : '';
-
-    const completedPath = basePath + matches[0];
-    const newCommand = `${commandPart} ${completedPath}`;
-
-    dispatch({ type: 'SET_COMMAND', payload: newCommand });
-    dispatch({
-      type: 'SET_INPUT_WIDTH',
-      payload: newCommand.length,
-    });
+    if (candidates.length > 0) addOutput(candidates);
+    setCommand(value);
   };
 
   const handleFileAction = (action: FileAction) => {
@@ -109,49 +56,58 @@ const Terminal = () => {
     }
   };
 
-  const runCommand = (input: string) => {
-    const result = executeCommand({
-      input,
+  const runCommand = () => {
+    const result = executeCommand(state.command, {
       currentDirectory: state.currentDirectory,
-      setCurrentDirectory: (dir: string) =>
-        dispatch({ type: 'SET_CURRENT_DIRECTORY', payload: dir }),
-      clearTerminal,
+      directoryTree,
     });
 
-    if (result?.output) {
-      updateOutput(input, result.output);
+    if (state.command.trim()) {
+      dispatch({ type: 'ADD_PROMPT_HISTORY', payload: state.command });
     }
 
-    if (result?.error) {
-      updateOutput(input, result.error);
+    if (result.clear) {
+      dispatch({ type: 'CLEAR_TERMINAL' });
+      return;
     }
 
-    if (result?.action) {
-      handleFileAction(result.action);
+    addOutput(result.error ?? result.output ?? []);
+    setCommand('');
+
+    if (result.nextDirectory !== undefined) {
+      dispatch({
+        type: 'SET_CURRENT_DIRECTORY',
+        payload: result.nextDirectory,
+      });
     }
+
+    if (result.action) handleFileAction(result.action);
   };
 
-  useTerminalKeyboard({
-    onEnter: () => {
-      addToPromptHistory(state.command);
-      runCommand(state.command);
-      clearInput();
-    },
-    onClear: () => runCommand(Constants.CLEAR_COMMAND),
+  const handleKeyDown = useTerminalKeyboard({
+    onEnter: runCommand,
+    onClear: () => dispatch({ type: 'CLEAR_TERMINAL' }),
     onAutocomplete: autoComplete,
     onHistoryDown: () => dispatch({ type: 'HISTORY_DOWN' }),
     onHistoryUp: () => dispatch({ type: 'HISTORY_UP' }),
-    getCurrentValue: () => state.command,
   });
 
+  const focusInput = (event: MouseEvent) => {
+    // Don't steal focus from text being selected to copy
+    if (event.target === inputRef.current) return;
+    if (window.getSelection()?.toString()) return;
+    inputRef.current?.focus();
+  };
+
   return (
-    <Container>
+    <Container ref={containerRef} onClick={focusInput}>
       <HistoryLog outputHistory={state.outputHistory} />
       <CommandLine
+        ref={inputRef}
         currentDirectory={state.currentDirectory}
         command={state.command}
-        inputWidth={state.inputWidth}
-        handleInputChange={handleInputChange}
+        onCommandChange={setCommand}
+        onKeyDown={handleKeyDown}
       />
     </Container>
   );

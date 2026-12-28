@@ -1,13 +1,20 @@
-import { CommandHandler } from '../commandEngine';
-import { getCurrentDirectory } from '../filesystem';
+import { resolvePath } from '../filesystem';
+import { CommandHandler } from '../types';
 
-export const lsCommand: CommandHandler = (_, ctx) => {
-  const directory = getCurrentDirectory(
-    ctx.currentDirectory,
-    ctx.directoryTree
-  );
+export const lsCommand: CommandHandler = (args, ctx) => {
+  // Flags such as -la are accepted, but don't change the output
+  const path = args
+    .split(' ')
+    .filter((arg) => !arg.startsWith('-'))
+    .join(' ');
 
-  const list = directory?.subDir?.map((d) => d.name) ?? [];
+  const target = resolvePath(ctx.currentDirectory, path, ctx.directoryTree);
 
-  return { output: list };
+  if (!target) {
+    return { error: [`ls: ${path}: No such file or directory`] };
+  }
+
+  if (target.node.isFile) return { output: [path] };
+
+  return { output: (target.node.subDir ?? []).map((entry) => entry.name) };
 };

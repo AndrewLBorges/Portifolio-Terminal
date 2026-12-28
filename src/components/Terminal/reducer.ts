@@ -1,7 +1,6 @@
 import { TerminalState, TerminalAction } from './types';
 
 export const initialTerminalState: TerminalState = {
-  inputWidth: 0,
   command: '',
   promptHistory: [],
   historyIndex: null,
@@ -15,24 +14,10 @@ export function terminalReducer(
 ): TerminalState {
   switch (action.type) {
     case 'CLEAR_TERMINAL':
-      return {
-        ...state,
-        command: '',
-        inputWidth: 0,
-        outputHistory: [],
-      };
-    case 'SET_COMMAND':
-      return {
-        ...state,
-        command: action.payload,
-        historyIndex: null,
-      };
+      return { ...state, command: '', outputHistory: [] };
 
-    case 'SET_INPUT_WIDTH':
-      return {
-        ...state,
-        inputWidth: action.payload,
-      };
+    case 'SET_COMMAND':
+      return { ...state, command: action.payload, historyIndex: null };
 
     case 'ADD_PROMPT_HISTORY':
       return {
@@ -52,7 +37,6 @@ export function terminalReducer(
       return {
         ...state,
         command: state.promptHistory[newIndex],
-        inputWidth: state.promptHistory[newIndex].length,
         historyIndex: newIndex,
       };
     }
@@ -63,27 +47,15 @@ export function terminalReducer(
       const newIndex = state.historyIndex + 1;
 
       if (newIndex >= state.promptHistory.length) {
-        return {
-          ...state,
-          command: '',
-          inputWidth: 0,
-          historyIndex: null,
-        };
+        return { ...state, command: '', historyIndex: null };
       }
 
       return {
         ...state,
         command: state.promptHistory[newIndex],
-        inputWidth: state.promptHistory[newIndex].length,
         historyIndex: newIndex,
       };
     }
-
-    case 'CLEAR_PROMPT_HISTORY':
-      return {
-        ...state,
-        promptHistory: [],
-      };
 
     case 'ADD_OUTPUT':
       return {
@@ -91,24 +63,8 @@ export function terminalReducer(
         outputHistory: [...state.outputHistory, action.payload],
       };
 
-    case 'CLEAR_OUTPUT_HISTORY':
-      return {
-        ...state,
-        outputHistory: [],
-      };
-
     case 'SET_CURRENT_DIRECTORY':
-      return {
-        ...state,
-        currentDirectory: action.payload,
-      };
-
-    case 'CLEAR_INPUT':
-      return {
-        ...state,
-        command: '',
-        inputWidth: 0,
-      };
+      return { ...state, currentDirectory: action.payload };
 
     default:
       return state;
