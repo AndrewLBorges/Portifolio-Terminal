@@ -7,6 +7,16 @@ export const Title = styled.h1`
     font-weight: 700;
 `
 
+export const Heading = styled.h2`
+    font-weight: 700;
+    color: ${toneColors.directory};
+    overflow-wrap: anywhere;
+
+    p + & {
+        margin-top: 0.6em;
+    }
+`
+
 export const Text = styled.p`
     max-width: 75ch;
     overflow-wrap: anywhere;

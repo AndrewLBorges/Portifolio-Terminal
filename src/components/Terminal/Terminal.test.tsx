@@ -49,7 +49,7 @@ describe('Terminal', () => {
     await user.clear(input);
     await user.type(input, 'c{Tab}');
     expect(input).toHaveValue('c');
-    expect(log).toHaveTextContent('cdclear');
+    expect(log).toHaveTextContent('contactcdcatclear');
   });
 
   it('lets the keyboard leave, and a click bring focus back', async () => {
@@ -118,4 +118,17 @@ describe('Terminal', () => {
     expect(screen.getByRole('log')).toHaveTextContent('Boas-vindas');
     languages.mockRestore();
   });
+
+  it.each(['about', 'skills', 'experience', 'contact'])(
+    '%s shows its page from any folder, in both languages',
+    async (command) => {
+      const { user, input } = setup();
+      await user.type(input, `cd socials{Enter}${command}{Enter}`);
+      await user.type(input, `lang pt{Enter}${command}{Enter}`);
+      expect(
+        screen.getAllByRole('heading', { level: 2 }).length
+      ).toBeGreaterThanOrEqual(2);
+      expect(screen.queryByText(/No such file|não encontrado/)).toBeNull();
+    }
+  );
 });

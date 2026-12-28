@@ -10,7 +10,7 @@ export const InputArea = styled.div`
     display: grid;
     flex: 1;
     /* Below this, the input moves to its own line under the prompt */
-    min-width: 16ch;
+    min-width: 12ch;
 `
 
 // Both layers must lay text out identically to stay aligned

@@ -5,13 +5,13 @@ import { CommandHandler } from '../types';
 
 // Full paths, so entries still work after moving to another directory
 const toSegment = (
-  { name, isFile }: DirectoryType,
+  { name, isFile, content }: DirectoryType,
   path: string,
   text = name
 ): Segment => ({
   text,
   tone: isFile ? 'file' : 'directory',
-  command: `${isFile ? 'open' : 'ls'} ~/${path}`,
+  command: `${!isFile ? 'ls' : content ? 'cat' : 'open'} ~/${path}`,
 });
 
 export const lsCommand: CommandHandler = (args, ctx) => {

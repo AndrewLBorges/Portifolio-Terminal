@@ -2,7 +2,7 @@ import { CommandName, commandNames } from '../commandNames';
 import { CommandHandler } from '../types';
 
 // Clicking these types them, so the visitor can add the argument
-const needsArgument: CommandName[] = ['cd', 'open'];
+const needsArgument: CommandName[] = ['cd', 'cat', 'open'];
 
 export const helpCommand: CommandHandler = (_, { messages }) => ({
   output: [

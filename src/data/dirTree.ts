@@ -1,8 +1,19 @@
 import { DirectoryType } from '../types/directory';
+import {
+  about,
+  contact,
+  experience,
+  skills,
+  terminalPortfolio,
+} from './content';
 
 export const directoryTree: DirectoryType = {
   name: '',
   subDir: [
+    { name: 'about.md', isFile: true, content: about },
+    { name: 'skills.md', isFile: true, content: skills },
+    { name: 'experience.md', isFile: true, content: experience },
+    { name: 'contact.md', isFile: true, content: contact },
     {
       name: 'socials',
       subDir: [
@@ -31,6 +42,7 @@ export const directoryTree: DirectoryType = {
         {
           name: 'terminal-portfolio',
           isFile: true,
+          content: terminalPortfolio,
           action: {
             type: 'external-link',
             url: 'https://github.com/AndrewLBorges/Portifolio-Terminal',

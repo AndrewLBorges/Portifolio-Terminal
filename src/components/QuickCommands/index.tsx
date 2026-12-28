@@ -1,7 +1,7 @@
 import styled from 'styled-components';
 import { toneColors } from '../colors';
 
-const commands = ['help', 'ls', 'cd ..', 'clear'];
+const commands = ['help', 'about', 'ls', 'cd ..', 'clear'];
 
 // Only for touch screens, where typing commands is slow
 const Bar = styled.nav`
@@ -9,7 +9,8 @@ const Bar = styled.nav`
 
     @media (pointer: coarse) {
         display: flex;
-        gap: 0.5rem;
+        gap: 0.4rem;
+        overflow-x: auto;
         padding: 0.5rem 1rem;
         padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
         border-top: 1px solid #333;
@@ -19,7 +20,7 @@ const Bar = styled.nav`
 const Button = styled.button`
     flex: 1;
     min-height: 44px;
-    padding: 0 0.5rem;
+    padding: 0 0.25rem;
     border: 1px solid #555;
     border-radius: 4px;
     background: none;

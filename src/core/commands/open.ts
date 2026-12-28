@@ -1,5 +1,6 @@
 import { resolvePath } from '../filesystem';
 import { CommandHandler } from '../types';
+import { catCommand } from './cat';
 
 export const openCommand: CommandHandler = (arg, ctx) => {
   const { messages } = ctx;
@@ -10,9 +11,10 @@ export const openCommand: CommandHandler = (arg, ctx) => {
 
   if (!target) return { error: `open: ${arg}: ${messages.notFound}` };
 
-  const { name, isFile, action } = target.node;
+  const { name, isFile, action, content } = target.node;
 
   if (!isFile) return { error: `open: ${arg}: ${messages.isADirectory}` };
+  if (!action && content) return catCommand(arg, ctx);
   if (!action) return { error: `open: ${arg}: ${messages.noAction}` };
 
   return {

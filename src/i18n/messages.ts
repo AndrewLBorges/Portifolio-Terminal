@@ -29,7 +29,7 @@ export const messages: Record<Language, Messages> = {
   en: {
     welcome: [
       'Welcome to my portfolio. It works like a terminal: type a command, or select any underlined one.',
-      'Start with `ls` to look around, or `help` to see every command.',
+      'Start with `about` to meet me, `ls` to look around, or `help` to see every command.',
       'Prefere português? `lang pt`',
     ],
     inputLabel: 'Terminal input',
@@ -37,8 +37,13 @@ export const messages: Record<Language, Messages> = {
     quickCommandsLabel: 'Quick commands',
     commands: {
       help: { usage: 'help', description: 'Show this list' },
+      about: { usage: 'about', description: 'Who I am' },
+      skills: { usage: 'skills', description: 'What I work with' },
+      experience: { usage: 'experience', description: 'Where I have worked' },
+      contact: { usage: 'contact', description: 'How to reach me' },
       ls: { usage: 'ls [folder]', description: 'List what is in a folder' },
       cd: { usage: 'cd <folder>', description: 'Go to a folder' },
+      cat: { usage: 'cat <file>', description: 'Read a file' },
       open: { usage: 'open <file>', description: 'Open a file or link' },
       lang: { usage: 'lang [en|pt]', description: 'Change the language' },
       clear: { usage: 'clear', description: 'Clear the screen' },
@@ -59,7 +64,7 @@ export const messages: Record<Language, Messages> = {
   pt: {
     welcome: [
       'Boas-vindas ao meu portfólio. Ele funciona como um terminal: digite um comando ou selecione qualquer um sublinhado.',
-      'Comece com `ls` para explorar, ou `help` para ver todos os comandos.',
+      'Comece com `about` para me conhecer, `ls` para explorar, ou `help` para ver todos os comandos.',
       'Prefer English? `lang en`',
     ],
     inputLabel: 'Entrada do terminal',
@@ -67,8 +72,13 @@ export const messages: Record<Language, Messages> = {
     quickCommandsLabel: 'Comandos rápidos',
     commands: {
       help: { usage: 'help', description: 'Mostra esta lista' },
+      about: { usage: 'about', description: 'Quem eu sou' },
+      skills: { usage: 'skills', description: 'Com o que eu trabalho' },
+      experience: { usage: 'experience', description: 'Onde já trabalhei' },
+      contact: { usage: 'contact', description: 'Como falar comigo' },
       ls: { usage: 'ls [pasta]', description: 'Lista o conteúdo de uma pasta' },
       cd: { usage: 'cd <pasta>', description: 'Entra em uma pasta' },
+      cat: { usage: 'cat <arquivo>', description: 'Lê um arquivo' },
       open: { usage: 'open <arquivo>', description: 'Abre um arquivo ou link' },
       lang: { usage: 'lang [en|pt]', description: 'Muda o idioma' },
       clear: { usage: 'clear', description: 'Limpa a tela' },

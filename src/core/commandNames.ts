@@ -1,8 +1,13 @@
 /** Every command, in the order `help` lists them. */
 export const commandNames = [
   'help',
+  'about',
+  'skills',
+  'experience',
+  'contact',
   'ls',
   'cd',
+  'cat',
   'open',
   'lang',
   'clear',

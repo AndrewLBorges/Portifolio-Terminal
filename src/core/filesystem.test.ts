@@ -9,6 +9,11 @@ const file = (name: string): DirectoryType => ({
   isFile: true,
   action: { type: 'external-link', url: `https://example.com/${name}` },
 });
+const note = (name: string): DirectoryType => ({
+  name,
+  isFile: true,
+  content: { en: '# Hi\n- try `ls`', pt: '# Oi\n- use `ls`' },
+});
 const dir = (name: string, ...subDir: DirectoryType[]): DirectoryType => ({
   name,
   isFile: false,
@@ -17,6 +22,7 @@ const dir = (name: string, ...subDir: DirectoryType[]): DirectoryType => ({
 
 const tree = dir(
   '',
+  dir('notes', note('hello.md')),
   dir('socials', file('github'), file('linkedin')),
   dir('projects', dir('web', file('terminal')), file('web-notes'))
 );
@@ -25,6 +31,7 @@ const run = (input: string, currentDirectory = '', language: 'en' | 'pt' = 'en')
   executeCommand(input, {
     currentDirectory,
     directoryTree: tree,
+    language,
     messages: messages[language],
   });
 
@@ -63,7 +70,7 @@ describe('resolvePath', () => {
 
 describe('commands', () => {
   it('ls lists the given directory, at any depth', () => {
-    expect(names('ls')).toEqual(['socials/', 'projects/']);
+    expect(names('ls')).toEqual(['notes/', 'socials/', 'projects/']);
     expect(names('ls projects')).toEqual(['web/', 'web-notes']);
     expect(names('ls', 'projects/web')).toEqual(['terminal']);
     expect(names('ls -la socials')).toEqual(['github', 'linkedin']);
@@ -75,6 +82,36 @@ describe('commands', () => {
       'ls ~/projects/web',
       'open ~/projects/web-notes',
     ]);
+  });
+
+  it('cat shows content in the current language', () => {
+    expect(run('cat notes/hello.md').output).toEqual([
+      { type: 'heading', text: 'Hi' },
+      {
+        type: 'text',
+        segments: [
+          { text: '• try ' },
+          { text: 'ls', tone: 'command', command: 'ls' },
+        ],
+      },
+    ]);
+    expect(run('cat hello.md', 'notes', 'pt').output?.[0]).toEqual({
+      type: 'heading',
+      text: 'Oi',
+    });
+    expect(run('cat notes').error).toBe('cat: notes: Is a folder');
+    expect(run('cat nope').error).toBe('cat: nope: No such file or folder');
+  });
+
+  it('open shows files that have text but no link', () => {
+    expect(run('open notes/hello.md')).toEqual(run('cat notes/hello.md'));
+    expect(list('ls notes')[0].command).toBe('cat ~/notes/hello.md');
+  });
+
+  it('cat shows where a link goes without opening it', () => {
+    const result = run('cat socials/github');
+    expect(result.action).toBeUndefined();
+    expect(JSON.stringify(result.output)).toContain('open ~/socials/github');
   });
 
   it('lang switches language and rejects unknown ones', () => {
@@ -134,10 +171,10 @@ describe('complete', () => {
   });
 
   it('lists candidates when ambiguous, leaving the input alone', () => {
-    expect(tab('c')).toEqual({ value: 'c', candidates: ['cd', 'clear'] });
+    expect(tab('c')).toEqual({ value: 'c', candidates: ['contact', 'cd', 'cat', 'clear'] });
     expect(tab('cd ')).toEqual({
       value: 'cd ',
-      candidates: ['socials/', 'projects/'],
+      candidates: ['notes/', 'socials/', 'projects/'],
     });
   });
 });

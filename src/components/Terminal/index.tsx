@@ -79,6 +79,7 @@ const Terminal = () => {
     const result = executeCommand(command, {
       currentDirectory: state.currentDirectory,
       directoryTree,
+      language: state.language,
       messages,
     });
 

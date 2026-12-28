@@ -5,6 +5,7 @@ import { Output } from '../types/output';
 export type CommandContext = {
   currentDirectory: string;
   directoryTree: DirectoryType;
+  language: Language;
   messages: Messages;
 };
 
