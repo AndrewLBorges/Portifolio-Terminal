@@ -8,13 +8,17 @@ const commands = ['help', 'ls', 'cd ..', 'clear'];
 // the sticky note on screen
 const Bar = styled.nav`
     display: none;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    border-top: 1px solid ${colors.line};
 
-    @media (pointer: coarse), ${NOTE_FOLDS} {
+    @media (pointer: coarse) {
         display: flex;
-        gap: 0.5rem;
-        padding: 0.5rem 1rem;
-        padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
-        border-top: 1px solid ${colors.line};
+    }
+
+    ${NOTE_FOLDS} {
+        display: flex;
     }
 `
 
@@ -44,7 +48,7 @@ const NoteButton = styled(Button)`
     padding: 0;
     border-color: transparent;
 
-    @media ${NOTE_FITS} {
+    ${NOTE_FITS} {
         display: none;
     }
 `

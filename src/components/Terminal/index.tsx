@@ -9,6 +9,7 @@ import {
 import { complete } from '../../core/autocomplete';
 import { executeCommand } from '../../core/commandEngine';
 import { errorText } from '../../core/output';
+import { View } from '../../core/views';
 import { directoryTree } from '../../data/dirTree';
 import { detectLanguage, saveLanguage } from '../../i18n/language';
 import { loadLastVisit, saveVisit } from '../../visits/lastVisit';
@@ -19,10 +20,18 @@ import Banner from '../Banner';
 import CommandLine from '../CommandLine';
 import HistoryLog from '../HistoryLog';
 import QuickCommands from '../QuickCommands';
+import Room from '../Room';
 import StickyNote from '../StickyNote';
 import { useTerminalKeyboard } from './hooks/useTerminalKeyboard';
 import { createInitialState, terminalReducer } from './reducer';
-import { Container, Controls, Screen } from './styles';
+import {
+  Container,
+  Controls,
+  Frame,
+  Hint,
+  Screen,
+  ViewButton,
+} from './styles';
 
 const NOTE_ID = 'sticky-note';
 
@@ -35,6 +44,13 @@ const Terminal = () => {
   );
   // Only matters on small screens; on wide ones the note is always visible
   const [noteOpen, setNoteOpen] = useState(false);
+  const [view, setView] = useState<View>('2d');
+  // The room stays while the camera moves back into the screen, and the
+  // terminal only moves onto the monitor once the room has loaded
+  const [roomShown, setRoomShown] = useState(false);
+  const [onMonitor, setOnMonitor] = useState(false);
+  const [hintShown, setHintShown] = useState(true);
+  const frameRef = useRef<HTMLDivElement>(null);
   const screenRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const messages = allMessages[state.language];
@@ -49,7 +65,31 @@ const Terminal = () => {
   useLayoutEffect(() => {
     const screen = screenRef.current;
     if (screen) screen.scrollTop = screen.scrollHeight;
-  }, [state.outputHistory, state.command]);
+  }, [state.outputHistory, state.command, onMonitor]);
+
+  const changeView = (next: View) => {
+    setView(next);
+    if (next === '3d') setRoomShown(true);
+    // Nothing to move back from if it was still loading
+    else if (!onMonitor) setRoomShown(false);
+  };
+
+  const closeRoom = () => {
+    setView('2d');
+    setRoomShown(false);
+    setOnMonitor(false);
+  };
+
+  const handleRoomFail = () => {
+    closeRoom();
+    dispatch({
+      type: 'ADD_OUTPUT',
+      payload: {
+        currentDirectory: state.currentDirectory,
+        output: [errorText(messages.viewFailed)],
+      },
+    });
+  };
 
   const setCommand = (command: string) => {
     dispatch({ type: 'SET_COMMAND', payload: command });
@@ -91,6 +131,7 @@ const Terminal = () => {
       directoryTree,
       language: state.language,
       messages,
+      view,
     });
 
     if (command.trim()) {
@@ -119,6 +160,8 @@ const Terminal = () => {
       saveLanguage(result.nextLanguage);
     }
 
+    if (result.nextView) changeView(result.nextView);
+
     if (result.action) handleFileAction(result.action);
   };
 
@@ -143,6 +186,11 @@ const Terminal = () => {
     onHistoryUp: () => dispatch({ type: 'HISTORY_UP' }),
   });
 
+  const toggleView = () => {
+    changeView(view === '2d' ? '3d' : '2d');
+    if (!isTouchScreen()) inputRef.current?.focus();
+  };
+
   const focusInput = (event: MouseEvent) => {
     setNoteOpen(false);
     // Don't steal focus from text being selected to copy
@@ -152,41 +200,69 @@ const Terminal = () => {
   };
 
   return (
-    <Container>
-      <Screen ref={screenRef} onClick={focusInput}>
-        {/* Outside the history, so clearing the terminal keeps it */}
-        <Banner text="Andrew Borges" />
-        <HistoryLog
-          label={messages.outputLabel}
-          outputHistory={state.outputHistory}
-          onSelect={selectCommand}
+    <>
+      {roomShown && (
+        <Room
+          screenRef={frameRef}
+          leaving={view === '2d'}
+          onReady={() => setOnMonitor(true)}
+          onLeft={closeRoom}
+          onFail={handleRoomFail}
         />
-        <CommandLine
-          ref={inputRef}
-          label={messages.inputLabel}
-          currentDirectory={state.currentDirectory}
-          command={state.command}
-          onCommandChange={setCommand}
-          onKeyDown={handleKeyDown}
-        />
-      </Screen>
-      <Controls>
-        <StickyNote
-          id={NOTE_ID}
-          open={noteOpen}
-          messages={messages}
-          onSelect={selectCommand}
-        />
-        <QuickCommands
-          label={messages.quickCommandsLabel}
-          noteLabel={messages.noteTitle}
-          noteId={NOTE_ID}
-          noteOpen={noteOpen}
-          onToggleNote={() => setNoteOpen((open) => !open)}
-          onSelect={selectCommand}
-        />
-      </Controls>
-    </Container>
+      )}
+      <Frame
+        ref={frameRef}
+        data-on-monitor={onMonitor}
+        // Leaning in is what the hint teaches
+        onClick={onMonitor ? () => setHintShown(false) : undefined}
+      >
+        <Container>
+          <Screen ref={screenRef} onClick={focusInput}>
+            {/* Outside the history, so clearing the terminal keeps it */}
+            <Banner text="Andrew Borges" />
+            <HistoryLog
+              label={messages.outputLabel}
+              outputHistory={state.outputHistory}
+              onSelect={selectCommand}
+            />
+            <CommandLine
+              ref={inputRef}
+              label={messages.inputLabel}
+              currentDirectory={state.currentDirectory}
+              command={state.command}
+              onCommandChange={setCommand}
+              onKeyDown={handleKeyDown}
+            />
+          </Screen>
+          <Controls>
+            <StickyNote
+              id={NOTE_ID}
+              open={noteOpen}
+              messages={messages}
+              onSelect={selectCommand}
+            />
+            <QuickCommands
+              label={messages.quickCommandsLabel}
+              noteLabel={messages.noteTitle}
+              noteId={NOTE_ID}
+              noteOpen={noteOpen}
+              onToggleNote={() => setNoteOpen((open) => !open)}
+              onSelect={selectCommand}
+            />
+          </Controls>
+        </Container>
+      </Frame>
+      {onMonitor && view === '3d' && hintShown && <Hint>{messages.viewHint}</Hint>}
+      <ViewButton
+        type="button"
+        $in3d={roomShown}
+        onClick={toggleView}
+      >
+        {roomShown && !onMonitor
+          ? messages.viewLoading
+          : messages.viewButton[view]}
+      </ViewButton>
+    </>
   );
 };
 

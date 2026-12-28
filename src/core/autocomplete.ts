@@ -2,6 +2,13 @@ import { languages } from '../i18n/messages';
 import { DirectoryType } from '../types/directory';
 import { commandNames } from './commandNames';
 import { getPathCompletions } from './filesystem';
+import { views } from './views';
+
+/** Commands that take one of a few words, rather than a path. */
+const options: Record<string, readonly string[]> = {
+  lang: languages,
+  view: views,
+};
 
 export type Completion = {
   /** The input after completing as much as is unambiguous. */
@@ -40,8 +47,9 @@ export const complete = (
     const nameStart = path.lastIndexOf('/') + 1;
     base = input.slice(0, input.length - path.length + nameStart);
     partial = path.slice(nameStart);
-    if (command.toLowerCase() === 'lang') {
-      matches = languages.filter((language) => language.startsWith(partial));
+    const name = command.toLowerCase();
+    if (Object.hasOwn(options, name)) {
+      matches = options[name].filter((option) => option.startsWith(partial));
     } else {
       matches = getPathCompletions(currentDirectory, path, tree);
     }

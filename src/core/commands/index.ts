@@ -9,6 +9,7 @@ import { lsCommand } from './ls';
 import { openCommand } from './open';
 import { projectsCommand } from './projects';
 import { showFile } from './show';
+import { viewCommand } from './view';
 
 export const commandRegistry: Record<CommandName, CommandHandler> = {
   help: helpCommand,
@@ -22,5 +23,6 @@ export const commandRegistry: Record<CommandName, CommandHandler> = {
   cat: catCommand,
   open: openCommand,
   lang: langCommand,
+  view: viewCommand,
   clear: clearCommand,
 };

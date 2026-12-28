@@ -170,4 +170,22 @@ describe('Terminal', () => {
       ).toBeInTheDocument();
     }
   );
+
+  it('stays in 2D, and says so, when 3D is not available', async () => {
+    // What a browser without WebGL does
+    const getContext = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockReturnValue(null);
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { user, input } = setup();
+    await user.type(input, 'view 3d{Enter}');
+    expect(
+      await screen.findByText(/could not show the 3D view/, {}, { timeout: 4000 })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'View in 3D' })
+    ).toBeInTheDocument();
+    getContext.mockRestore();
+    logged.mockRestore();
+  });
 });

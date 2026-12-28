@@ -1,4 +1,5 @@
 import { CommandName } from '../core/commandNames';
+import { View } from '../core/views';
 
 export const languages = ['en', 'pt'] as const;
 
@@ -32,6 +33,11 @@ export type Messages = {
   languageChanged: string;
   currentLanguage: string;
   unknownLanguage: string;
+  unknownView: string;
+  viewFailed: string;
+  viewHint: string;
+  viewLoading: string;
+  viewButton: Record<View, string>;
 };
 
 export const messages: Record<Language, Messages> = {
@@ -40,6 +46,7 @@ export const messages: Record<Language, Messages> = {
       "Hi, I'm Andrew. You just logged in to my portfolio.",
       'Type a command, like `ls`, or pick anything underlined.',
       'New here? Start with `about`, then see my `projects`.',
+      'Miss the 90s? Lean back with `view 3d`.',
       'Prefere português? `lang pt`',
     ],
     firstVisit: 'First login from this browser',
@@ -72,6 +79,7 @@ export const messages: Record<Language, Messages> = {
       cat: { usage: 'cat <file>', description: 'Read a file' },
       open: { usage: 'open <file>', description: 'Open a file or link' },
       lang: { usage: 'lang [en|pt]', description: 'Change the language' },
+      view: { usage: 'view [2d|3d]', description: 'Switch between 2D and 3D' },
       clear: { usage: 'clear', description: 'Clear the screen' },
     },
     shortcuts: 'Tab completes, ↑ and ↓ browse past commands, Ctrl+L clears.',
@@ -86,12 +94,19 @@ export const messages: Record<Language, Messages> = {
     languageChanged: 'Language set to English. Type `help` to see every command.',
     currentLanguage: 'Current language: English. Switch with `lang pt`',
     unknownLanguage: 'Unknown language. Available: en, pt',
+    unknownView: 'Unknown view. Available: 2d, 3d',
+    viewFailed: 'This browser could not show the 3D view.',
+    viewHint: 'Click the screen to lean in, or drag to look around.',
+    viewLoading: 'Loading...',
+    // Each view's button leads to the other one
+    viewButton: { '2d': 'View in 3D', '3d': 'Back to 2D' },
   },
   pt: {
     welcome: [
       'Oi, sou Andrew. Você acabou de entrar no meu portfólio.',
       'Digite um comando, como `ls`, ou escolha qualquer item sublinhado.',
       'Primeira vez aqui? Comece por `about` e depois veja `projects`.',
+      'Com saudade dos anos 90? Afaste a cadeira com `view 3d`.',
       'Prefer English? `lang en`',
     ],
     firstVisit: 'Primeiro acesso neste navegador',
@@ -124,6 +139,7 @@ export const messages: Record<Language, Messages> = {
       cat: { usage: 'cat <arquivo>', description: 'Lê um arquivo' },
       open: { usage: 'open <arquivo>', description: 'Abre um arquivo ou link' },
       lang: { usage: 'lang [en|pt]', description: 'Muda o idioma' },
+      view: { usage: 'view [2d|3d]', description: 'Alterna entre 2D e 3D' },
       clear: { usage: 'clear', description: 'Limpa a tela' },
     },
     shortcuts:
@@ -140,5 +156,10 @@ export const messages: Record<Language, Messages> = {
       'Idioma alterado para português. Digite `help` para ver todos os comandos.',
     currentLanguage: 'Idioma atual: português. Mude com `lang en`',
     unknownLanguage: 'Idioma desconhecido. Disponíveis: en, pt',
+    unknownView: 'Visualização desconhecida. Disponíveis: 2d, 3d',
+    viewFailed: 'Este navegador não conseguiu mostrar a versão 3D.',
+    viewHint: 'Clique na tela para chegar perto, ou arraste para olhar em volta.',
+    viewLoading: 'Carregando...',
+    viewButton: { '2d': 'Ver em 3D', '3d': 'Voltar ao 2D' },
   },
 };

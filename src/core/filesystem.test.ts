@@ -34,6 +34,7 @@ const run = (input: string, currentDirectory = '', language: 'en' | 'pt' = 'en')
     directoryTree: tree,
     language,
     messages: messages[language],
+    view: '2d',
   });
 
 const list = (input: string, currentDirectory = '') => {
@@ -143,6 +144,13 @@ describe('commands', () => {
     });
   });
 
+  it('view switches, toggles without an argument, and rejects others', () => {
+    expect(run('view 3D').nextView).toBe('3d');
+    expect(run('view').nextView).toBe('3d');
+    expect(run('view 2d').nextView).toBe('2d');
+    expect(run('view 4d').error).toContain('Unknown view');
+  });
+
   it('lang switches language and rejects unknown ones', () => {
     expect(run('lang pt').nextLanguage).toBe('pt');
     expect(run('lang pt-BR').nextLanguage).toBe('pt');
@@ -194,6 +202,7 @@ describe('complete', () => {
     ['open projects/w', 'open projects/web'],
     ['cd projects/w', 'cd projects/web/'],
     ['lang p', 'lang pt'],
+    ['view 3', 'view 3d'],
     ['nope', 'nope'],
   ])('"%s" becomes "%s"', (input, value) => {
     expect(tab(input)).toEqual({ value, candidates: [] });

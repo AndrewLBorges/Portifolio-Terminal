@@ -16,7 +16,8 @@
   "dependencies": {
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
-    "styled-components": "^5.3.11"
+    "styled-components": "^6.7.0",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@testing-library/dom": "^10.4.2",
@@ -25,7 +26,7 @@
     "@testing-library/user-event": "^14.6.15",
     "@types/react": "^18.2.7",
     "@types/react-dom": "^18.2.4",
-    "@types/styled-components": "^5.1.26",
+    "@types/three": "^0.188.0",
     "@vitejs/plugin-react": "^6.4.0",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",

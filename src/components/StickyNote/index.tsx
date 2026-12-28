@@ -1,7 +1,7 @@
 import styled, { keyframes } from 'styled-components';
 import { Messages } from '../../i18n/messages';
 import { colors } from '../colors';
-import { NOTE_FITS, NOTE_FOLDS, NOTE_WIDTH } from '../layout';
+import { NOTE_FITS, NOTE_FOLDS, NOTE_WIDTH, ON_MONITOR } from '../layout';
 
 const FOLD = '1.6rem';
 
@@ -21,13 +21,22 @@ const Wrapper = styled.aside<{ $open: boolean }>`
     filter: drop-shadow(0 0.6rem 0.5rem rgba(8, 3, 24, 0.5));
     animation: ${stick} 180ms ease-out backwards;
 
-    @media ${NOTE_FITS} {
+    ${NOTE_FITS} {
         top: 1.5rem;
         /* Lands once the banner has finished printing */
         animation-delay: 950ms;
     }
 
-    @media ${NOTE_FOLDS} {
+    /* Stuck half on the glass, half on the monitor's frame */
+    ${ON_MONITOR} {
+        ${NOTE_FITS} {
+            top: -1.5rem;
+            right: -9rem;
+            transform: rotate(4deg);
+        }
+    }
+
+    ${NOTE_FOLDS} {
         display: ${({ $open }) => ($open ? 'block' : 'none')};
         right: 1rem;
         bottom: calc(100% + 1rem);

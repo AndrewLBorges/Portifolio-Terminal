@@ -11,6 +11,7 @@ export const commandNames = [
   'cat',
   'open',
   'lang',
+  'view',
   'clear',
 ] as const;
 
