@@ -9,4 +9,6 @@ export type Project = {
   code?: string;
   /** Where to try it. When there is one, `open` goes here, not to the code. */
   demo?: string;
+  /** The client's website, when the work itself can't be seen there. */
+  site?: string;
 };

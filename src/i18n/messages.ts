@@ -12,6 +12,7 @@ export type Messages = {
   lastVisit: (date: string) => string;
   noteTitle: string;
   projectDemo: string;
+  projectSite: string;
   projectCode: string;
   note: Record<
     'about' | 'projects' | 'skills' | 'experience' | 'contact' | 'ls' | 'clear' | 'help',
@@ -53,6 +54,7 @@ export const messages: Record<Language, Messages> = {
     lastVisit: (date) => `Last login: ${date}`,
     noteTitle: 'Cheat sheet',
     projectDemo: 'See it live',
+    projectSite: 'Visit website',
     projectCode: 'View code',
     note: {
       about: 'who I am',
@@ -113,6 +115,7 @@ export const messages: Record<Language, Messages> = {
     lastVisit: (date) => `Último acesso: ${date}`,
     noteTitle: 'Colinha',
     projectDemo: 'Ver no ar',
+    projectSite: 'Visitar site',
     projectCode: 'Ver código',
     note: {
       about: 'quem eu sou',

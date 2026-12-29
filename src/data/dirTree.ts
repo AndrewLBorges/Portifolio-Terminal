@@ -34,7 +34,7 @@ export const directoryTree: DirectoryType = {
     {
       name: 'projects',
       subDir: projects.map((project) => {
-        const url = project.demo ?? project.code;
+        const url = project.demo ?? project.site ?? project.code;
         return {
           name: project.slug,
           isFile: true,

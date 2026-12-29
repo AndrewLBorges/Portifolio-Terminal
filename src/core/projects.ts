@@ -8,12 +8,13 @@ export const projectsOutput = (
   messages: Messages
 ): Output => ({
   type: 'projects',
-  projects: projects.map(({ name, description, tech, demo, code }) => ({
+  projects: projects.map(({ name, description, tech, demo, site, code }) => ({
     name: name[language],
     description: description[language],
     tech,
     links: [
       ...(demo ? [{ label: messages.projectDemo, url: demo }] : []),
+      ...(site ? [{ label: messages.projectSite, url: site }] : []),
       ...(code ? [{ label: messages.projectCode, url: code }] : []),
     ],
   })),
