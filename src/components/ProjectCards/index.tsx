@@ -83,8 +83,12 @@ const ProjectCards = ({ projects }: { projects: ProjectCard[] }) => (
           <Tech>
             {tech.map((item, index) => (
               <Fragment key={item}>
-                {index > 0 && ', '}
-                <span>{item}</span>
+                {index > 0 && ' '}
+                {/* The comma stays on the same line as its word */}
+                <span>
+                  {item}
+                  {index < tech.length - 1 && ','}
+                </span>
               </Fragment>
             ))}
           </Tech>
