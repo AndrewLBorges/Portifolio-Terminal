@@ -79,14 +79,16 @@ const ProjectCards = ({ projects }: { projects: ProjectCard[] }) => (
       <Card key={name}>
         <Name>{name}</Name>
         <p>{description}</p>
-        <Tech>
-          {tech.map((item, index) => (
-            <Fragment key={item}>
-              {index > 0 && ', '}
-              <span>{item}</span>
-            </Fragment>
-          ))}
-        </Tech>
+        {tech.length > 0 && (
+          <Tech>
+            {tech.map((item, index) => (
+              <Fragment key={item}>
+                {index > 0 && ', '}
+                <span>{item}</span>
+              </Fragment>
+            ))}
+          </Tech>
+        )}
         {links.length > 0 && (
           <Links>
             {links.map(({ label, url }) => (
